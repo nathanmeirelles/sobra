@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sobra">
+<title>Sobra · Finanças do casal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="vendor/firebase.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300&family=Inter:wght@400;600&display=swap">
+<style>
+:root,[data-theme="light"],[data-theme="dark"]{color-scheme:dark;--bg:#1a0f1f;--sup:#2a1b31;--sup2:#36243e;--txt:#fff;--txt2:#cbbfd6;--dusk:#8f7aa8;--alerta:#ff8fa3;--linha:#3e2b48;--trilho:#4c3b59;--nav:64px;--sb:env(safe-area-inset-bottom,0px);--num:"Inter Tight",Inter,system-ui,sans-serif;--fonte:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100%;min-height:100dvh;background:var(--bg);color:var(--txt);font:400 16px/1.45 var(--fonte);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;opacity:.45}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.leg{font-size:13px;line-height:1.4;color:var(--txt2)}
+.alerta{color:var(--alerta)}
+.valor{flex:none;white-space:nowrap;text-align:right}
+.v32{flex:none;font:300 32px/1.1 var(--num);white-space:nowrap;text-align:right}
+
+#topo{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;padding:calc(env(safe-area-inset-top) + 4px) 8px 4px;background:var(--bg)}
+.marca,.abas-topo,#btn-lancar{display:none}
+.mes-nav{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+#mes-rotulo{min-width:9.5em;font-size:16px;font-weight:600;line-height:1.25;text-align:center}
+.btn-icone{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--txt)}
+.btn-icone svg{width:22px;height:22px}
+#mes-voltar{flex-basis:100%;max-width:max-content;margin:0 auto 6px}
+#banner{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:608px;margin:4px 16px 0;padding:8px 14px;border-radius:12px;background:var(--sup2);font-size:13px;line-height:1.4}
+#banner p{flex:1 1 180px;min-width:0;padding:4px 0}
+
+main{display:block;max-width:640px;margin:0 auto;padding:0 16px calc(var(--nav) + 104px + var(--sb))}
+.tela{display:none;min-width:0}
+main[data-ativa="inicio"] #tela-inicio,main[data-ativa="analise"] #tela-analise,main[data-ativa="extrato"] #tela-extrato,main[data-ativa="fixas"] #tela-fixas,main[data-ativa="ajustes"] #tela-ajustes{display:block}
+body[data-estado="erro"] .tela{display:none!important}
+.erro-tela{display:grid;justify-items:start;gap:16px;padding:48px 0}
+.titulo{margin:20px 0 4px;font:300 32px/1.15 var(--num)}
+
+.hero{padding:20px 0 2px}
+#disponivel-rotulo{color:var(--txt2)}
+#disponivel{min-height:1.1em;margin-top:2px;font:300 clamp(32px,12vw,52px)/1.08 var(--num);letter-spacing:-.02em;white-space:nowrap}
+#disponivel.longo{font-size:clamp(32px,9vw,44px)}
+#disponivel.carregando{color:var(--dusk)}
+#disponivel.alerta{color:var(--alerta)}
+#sync{min-height:19px;color:var(--dusk)}
+
+.regua{margin-top:14px}
+.regua-trilho{position:relative;height:10px;margin-bottom:16px;border-radius:5px;background:var(--trilho)}
+.regua-trilho::after{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--dusk) 1px,transparent 1px) 0 0/var(--passo,3.333%) 100% repeat-x}
+.regua-uso{position:absolute;top:0;bottom:0;left:0;width:var(--w,0);border-radius:5px;background:var(--txt)}
+.regua.alerta .regua-uso{background:var(--alerta)}
+.regua-hoje{position:absolute;top:-6px;left:var(--x,0);width:2px;height:22px;margin-left:-1px;border-radius:1px;background:var(--txt);box-shadow:0 0 0 2px var(--bg)}
+.regua-leg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;color:var(--txt2)}
+.regua-status{margin-top:4px;font-weight:600}
+.regua.alerta .regua-status{color:var(--alerta)}
+.regua-aviso{margin-top:14px;color:var(--txt2)}
+
+.blocos{margin-top:20px;border-top:1px solid var(--linha)}
+.linha-num{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.linha-num>div{min-width:0;text-wrap:balance}
+.linha-num .msg{max-width:62%;color:var(--alerta);text-align:right}
+
+.secao{margin-top:32px}
+.secao>h3,.secao-topo>h3,.credito h3,.guia>h3{font-size:16px;font-weight:600;line-height:1.3}
+.secao>h3{margin-bottom:8px}
+.secao-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.secao.texto p{max-width:62ch;margin-top:8px;color:var(--txt2)}
+.secao>.btn-sec,.secao>.btn-link,.secao>div>.btn-sec{margin-top:12px}
+.lista>li{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--linha)}
+.lista>li:first-child{border-top:1px solid var(--linha)}
+.item{flex:1;display:flex;align-items:center;gap:12px;min-width:0;min-height:56px;padding:8px 0;border:0;background:none;color:inherit;text-align:left}
+.item-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.item-t,.item-txt .leg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cor{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--dusk))}
+.check{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;color:var(--txt2);font-size:13px;cursor:pointer}
+.check input{flex:none;display:grid;place-items:center;width:24px;height:24px;margin:0;border:2px solid var(--dusk);border-radius:50%;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
+.check input:checked{border-color:var(--txt);background:var(--txt)}
+.check input:checked::after{content:"";width:10px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.check input:disabled{opacity:.45;cursor:default}
+#proximas .lista>li{gap:4px}
+.resumo li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.credito{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cats li{padding:10px 0}
+.cat-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cat-topo .item-t{min-width:0}
+.barra{display:block;height:10px;margin-top:6px}
+.barra i{display:block;width:var(--w,0);min-width:2px;height:100%;border-radius:0 4px 4px 0;background:var(--c,var(--txt))}
+.barra.fina{height:4px;margin-top:8px;border-radius:2px;background:var(--trilho)}
+.barra.fina i{border-radius:2px;background:var(--txt)}
+.parc .item{align-items:flex-start}
+.parc .cor{margin-top:6px}
+.dd-linha{margin-top:4px;color:var(--txt2)}
+.dd-num{color:var(--txt);font-weight:600;white-space:nowrap}
+.dd .chips{margin-top:12px}
+.dd-sub{margin-top:16px;color:var(--txt2);font-size:13px;font-weight:600}
+.dd .dd-sub+.chips{margin-top:8px}
+.chip-rep{min-width:0}
+.chip-rep .item-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-rep .valor{color:var(--txt2)}
+.chips-sub{flex-basis:100%;margin-top:4px;color:var(--txt2);font-size:13px;font-weight:600}
+.cat-nome .leg{flex:none}
+#analise-sub{min-height:19px}
+#filtro-analise{margin-top:16px}
+.seg.seg-auto button{flex:1 1 auto;padding:0 8px}
+.ranking{border-top:1px solid var(--linha)}
+.rk{display:block;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--linha);background:none;color:inherit;text-align:left}
+.rk-leg{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:13px;color:var(--txt2)}
+.var{flex:none;white-space:nowrap}
+.var.mais{color:var(--alerta)}
+.var.menos{color:var(--dusk)}
+.destaque h3{font-size:16px;font-weight:600}
+.destaque .v32{margin-top:8px;text-align:left}
+.destaque .resumo{margin-top:8px}
+.destaque .resumo li:last-child{border-bottom:0}
+.dd-proj{margin-top:8px}
+.nw{white-space:nowrap}
+.pesa-d{display:flex;min-width:0}
+.pesa-n{flex:none;white-space:pre}
+
+.card,.guia{margin-top:24px;padding:16px;border-radius:16px;background:var(--sup)}
+.card>p{margin-bottom:12px}
+.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.guia ol{margin:4px 0 8px;counter-reset:passo}
+.guia li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--linha);counter-increment:passo}
+.guia li::before{content:counter(passo);flex:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--dusk);border-radius:50%;color:var(--txt2);font-size:13px}
+.guia li.feito::before{border-color:var(--txt);background:var(--txt);color:var(--bg)}
+.guia-txt{flex:1 1 160px;min-width:0}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 14px;border:1px solid var(--linha);border-radius:22px;background:var(--sup2);color:var(--txt);text-align:left}
+.chip[aria-pressed="true"]{border-color:var(--txt);background:var(--txt);color:var(--bg)}
+.chip-mais{background:transparent}
+.sug{margin-top:8px}
+.sug:empty{display:none}
+.seg{display:flex;gap:4px;padding:3px;border:1px solid var(--linha);border-radius:14px;background:var(--bg)}
+.seg button{flex:1 1 0;min-width:0;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--txt2);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--txt);color:var(--bg)}
+.rotulo{display:block;margin:18px 0 8px;font-weight:600}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--linha);border-radius:12px;background:var(--bg);color:var(--txt);font-size:16px}
+textarea{min-height:120px;resize:vertical}
+input::placeholder{color:var(--dusk);opacity:1}
+input[aria-invalid="true"]{border-color:var(--alerta)}
+.campo-valor{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--linha)}
+.campo-valor:focus-within{border-color:var(--txt)}
+.campo-valor span{font:300 32px/1.2 var(--num);color:var(--txt2)}
+.campo-valor input{flex:1;min-width:0;min-height:0;padding:4px 0;border:0;border-radius:0;background:transparent;font:300 32px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.campo-valor input:focus-visible{outline:none}
+.erro{margin-top:6px;color:var(--alerta);font-size:13px}
+.alternar{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:18px;font-weight:600;cursor:pointer}
+.alternar input{position:relative;flex:none;width:44px;height:26px;margin:0;border-radius:13px;background:var(--trilho);appearance:none;-webkit-appearance:none;cursor:pointer}
+.alternar input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--txt2)}
+.alternar input:checked{background:var(--txt)}
+.alternar input:checked::after{left:21px;background:var(--bg)}
+.dialogo .alternar input:not(:checked){background:var(--trilho)}
+.passo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px;border:1px solid var(--linha);border-radius:12px;background:var(--bg)}
+.passo output{flex:1;min-width:0;font-weight:600;text-align:center}
+.resumo-parc{margin-top:12px}
+.lancado{margin-top:12px}
+
+.btn-prim,.btn-sec,.btn-pilula{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;text-align:center}
+.btn-prim{border:0;background:var(--txt);color:var(--bg)}
+.btn-sec{border:1px solid var(--linha);background:transparent;color:var(--txt)}
+.btn-pilula{min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:22px;background:transparent;color:var(--txt)}
+.btn-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--txt);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.perigo{color:var(--alerta)}
+.btn-prim.perigo{background:var(--alerta);color:var(--bg)}
+.pilha{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+
+.filtros{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.filtro-quem{display:flex;align-items:center;gap:12px}
+.filtro-quem .seg{flex:1;min-width:0}
+.dia{margin-top:12px}
+.dia h4{display:flex;justify-content:space-between;gap:12px;padding:8px 0;color:var(--txt2);font-size:13px;font-weight:600}
+.vazio{display:grid;justify-items:start;gap:12px;padding:16px 0}
+.vazio p{color:var(--txt2)}
+details>summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.cat-nome{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.acoes-li{display:flex;gap:16px}
+#cats-corpo{margin-top:12px}
+#cats-corpo>.btn-sec{margin-top:12px}
+.rodape{margin-top:40px}
+
+#nav{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 env(safe-area-inset-right) var(--sb) env(safe-area-inset-left);border-top:1px solid var(--linha);background:var(--sup)}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:var(--nav);padding:10px 4px 6px;border:0;background:none;color:var(--txt2);font-size:13px;line-height:1.15;text-align:center}
+#nav svg{flex:none;width:22px;height:22px}
+#nav button[aria-current="page"]{color:var(--txt);font-weight:600}
+#btn-add{position:fixed;z-index:7;right:calc(16px + env(safe-area-inset-right));bottom:calc(var(--nav) + 16px + var(--sb));display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--txt);color:var(--bg)}
+#btn-add svg{width:26px;height:26px}
+#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(var(--nav) + 84px + var(--sb));display:flex;align-items:center;gap:8px;max-width:560px;min-height:52px;margin:0 auto;padding:6px 6px 6px 16px;border-radius:14px;background:var(--txt);color:var(--bg)}
+#toast-msg{flex:1;min-width:0}
+#toast-acao{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--bg);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#toast :focus-visible{outline-color:var(--bg)}
+
+.folha-fundo,.dialogo-fundo{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;background:rgba(12,6,15,.74)}
+.folha-fundo{z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
+.folha{display:flex;flex-direction:column;width:100%;max-height:calc(100% - 8px);border-radius:20px 20px 0 0;background:var(--sup)}
+.folha-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 8px 0 20px}
+.folha-topo h2{min-width:0;font:300 32px/1.15 var(--num)}
+.folha-corpo{flex:1 1 auto;min-height:0;padding:6px 20px 20px;overflow-y:auto;overscroll-behavior:contain}
+.folha-corpo>.seg:first-child{margin-top:8px}
+.folha-rodape{flex:none;display:flex;gap:12px;padding:12px 20px calc(12px + var(--sb));border-top:1px solid var(--linha)}
+.folha-rodape .btn-prim{flex:1}
+.dialogo-fundo{z-index:25;display:flex;align-items:center;justify-content:center;padding:16px}
+.dialogo{width:100%;max-width:420px;max-height:100%;padding:20px;overflow-y:auto;border-radius:16px;background:var(--sup2)}
+.dialogo h2{margin-bottom:8px;font-size:16px;font-weight:600}
+.dialogo>p{color:var(--txt2)}
+.dialogo .passo,.dialogo .seg,.dialogo input,.dialogo textarea{background:var(--sup)}
+.dialogo-acoes{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+
+body[data-login] #topo,body[data-login] #banner,body[data-login] main,body[data-login] #nav,body[data-login] #btn-add,body[data-login] #toast{display:none!important}
+#login{display:flex;flex-direction:column;justify-content:center;width:100%;max-width:420px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 32px) 24px calc(env(safe-area-inset-bottom) + 32px)}
+#form-login{display:flex;flex-direction:column;align-items:stretch}
+.login-marca{font:300 52px/1.05 var(--num);letter-spacing:-.02em}
+.login-sub{margin:4px 0 20px;color:var(--txt2)}
+.senha{position:relative}
+.senha input{padding-right:104px}
+.senha .btn-link{position:absolute;top:2px;right:8px;padding:0 8px}
+#login-entrar{margin-top:24px}
+#login-esqueci{align-self:flex-start;margin-top:8px}
+#login-aviso{margin-top:4px}
+#login-aviso:empty{display:none}
+.aparelho{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:8px}
+.aparelho p{min-width:0}
+#casal .resumo li:last-child{border-bottom:0}
+
+@media (min-width:960px){
+  #nav,#btn-add{display:none}
+  #topo{justify-content:space-between;gap:16px;padding:12px max(32px,calc((100% - 1136px)/2))}
+  .marca{display:block;font-weight:600}
+  .abas-topo{display:flex;gap:4px;margin-right:auto}
+  .abas-topo button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--txt2);font-weight:600}
+  .abas-topo button[aria-current="page"]{background:var(--sup);color:var(--txt)}
+  #mes-voltar{flex-basis:auto;margin:0}
+  #btn-lancar{display:inline-flex;margin-left:auto}
+  #banner{max-width:1136px;margin:4px auto 0}
+  main{max-width:1200px;padding:8px 32px 64px}
+  main[data-ativa="inicio"],main[data-ativa="extrato"],main[data-ativa="analise"]{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:56px}
+  main[data-ativa="inicio"] #tela-extrato,main[data-ativa="extrato"] #tela-inicio,main[data-ativa="analise"] #tela-extrato{display:block}
+  main[data-ativa="fixas"],main[data-ativa="ajustes"]{max-width:760px}
+  #toast{bottom:24px}
+  .folha-fundo{align-items:center;justify-content:center;padding:24px}
+  .folha{width:min(480px,100%);max-height:min(820px,100%);border-radius:20px}
+  .folha-rodape{padding-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-estado="carregando">
+<section id="login" aria-labelledby="login-t" hidden>
+  <form id="form-login" novalidate>
+    <h1 class="login-marca" id="login-t">Sobra</h1>
+    <p class="login-sub">Finanças do casal</p>
+    <label class="rotulo" for="login-email">E-mail</label>
+    <input id="login-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="login-erro">
+    <label class="rotulo" for="login-senha">Senha</label>
+    <div class="senha"><input id="login-senha" type="password" autocomplete="current-password" enterkeyhint="go" aria-describedby="login-erro"><button type="button" class="btn-link" id="login-mostrar" aria-controls="login-senha" aria-pressed="false">Mostrar</button></div>
+    <p class="erro" id="login-erro" role="alert" hidden></p>
+    <button type="submit" class="btn-prim" id="login-entrar">Entrar</button>
+    <button type="button" class="btn-link" id="login-esqueci">Esqueci a senha</button>
+    <p class="leg" id="login-aviso" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<header id="topo">
+  <p class="marca">Sobra</p>
+  <nav class="abas-topo" aria-label="Seções">
+    <button type="button" data-tela="inicio">Painel</button>
+    <button type="button" data-tela="analise">Análise</button>
+    <button type="button" data-tela="fixas">Fixas e parcelas</button>
+    <button type="button" data-tela="ajustes">Ajustes</button>
+  </nav>
+  <div class="mes-nav">
+    <button type="button" class="btn-icone" id="mes-ant" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="mes-rotulo">Sobra</h1>
+    <button type="button" class="btn-icone" id="mes-prox" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <button type="button" class="btn-pilula" id="mes-voltar" hidden>Voltar para o mês atual</button>
+  <button type="button" class="btn-prim" id="btn-lancar">Lançar</button>
+</header>
+<div id="banner" role="status" hidden><p id="banner-txt"></p><button type="button" class="btn-link" id="banner-acao" hidden></button></div>
+<main id="main" data-ativa="inicio">
+  <section class="tela" id="tela-inicio" aria-label="Início">
+    <div class="hero">
+      <p id="disponivel-rotulo">Disponível</p>
+      <p id="disponivel" class="carregando" aria-live="polite">Carregando…</p>
+      <p id="sync" class="leg"></p>
+    </div>
+    <div id="inicio-corpo"></div>
+  </section>
+  <section class="tela" id="tela-analise" aria-labelledby="analise-t">
+    <h2 class="titulo" id="analise-t">Análise</h2>
+    <p class="leg" id="analise-sub"></p>
+    <div class="seg seg-auto" id="filtro-analise" role="group" aria-label="O que analisar">
+      <button type="button" data-fan="dia" aria-pressed="false">Dia a dia</button>
+      <button type="button" data-fan="mes" aria-pressed="true">Gastos do mês</button>
+      <button type="button" data-fan="tudo" aria-pressed="false">Tudo</button>
+    </div>
+    <div id="analise-corpo"></div>
+  </section>
+  <section class="tela" id="tela-extrato" aria-labelledby="extrato-t">
+    <h2 class="titulo" id="extrato-t">Extrato</h2>
+    <div class="filtros">
+      <input type="search" id="busca" placeholder="Buscar no extrato" aria-label="Buscar no extrato" autocomplete="off" enterkeyhint="search">
+      <div class="seg" id="filtro-tipo" role="group" aria-label="Tipo">
+        <button type="button" data-ftipo="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-ftipo="despesa" aria-pressed="false">Gastos</button>
+        <button type="button" data-ftipo="receita" aria-pressed="false">Receitas</button>
+      </div>
+      <select id="filtro-cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+      <div class="filtro-quem" id="filtro-quem" hidden><span id="quem-rot">Quem</span><div class="seg" id="quem-ops" role="group" aria-labelledby="quem-rot"></div></div>
+    </div>
+    <div id="extrato-corpo"></div>
+  </section>
+  <section class="tela" id="tela-fixas" aria-labelledby="fixas-t">
+    <h2 class="titulo" id="fixas-t">Fixas e parcelas</h2>
+    <div id="fixas-corpo"></div>
+  </section>
+  <section class="tela" id="tela-ajustes" aria-labelledby="ajustes-t">
+    <h2 class="titulo" id="ajustes-t">Ajustes</h2>
+    <form class="secao" id="form-meta" novalidate>
+      <h3><label for="meta-valor">Meta de economia</label></h3>
+      <div class="campo-valor"><span aria-hidden="true">R$</span><input id="meta-valor" inputmode="numeric" autocomplete="off" aria-describedby="meta-leg"></div>
+      <p class="leg" id="meta-leg">Sai do disponível todo mês. Deixe R$ 0,00 para não usar.</p>
+      <button type="submit" class="btn-prim" id="meta-salvar">Salvar meta</button>
+    </form>
+    <section class="secao" aria-labelledby="cats-t">
+      <h3 id="cats-t">Categorias</h3>
+      <div class="seg" id="cat-tipo" role="group" aria-label="Tipo de categoria"><button type="button" data-v="despesa" aria-pressed="true">Gastos</button><button type="button" data-v="receita" aria-pressed="false">Receitas</button></div>
+      <div id="cats-corpo"></div>
+    </section>
+    <section class="secao" aria-labelledby="exp-t"><h3 id="exp-t">Exportar</h3><div class="pilha" id="exportar-corpo"></div></section>
+    <section class="secao texto" aria-labelledby="calc-t">
+      <h3 id="calc-t">Como calculamos</h3>
+      <p>Disponível = receitas − contas fixas − parcelas − meta − gastos do mês.</p>
+      <p>Tudo conta no mês em que acontece: compra no crédito pesa no mês da compra; a parcelada, uma parcela por mês.</p>
+      <p>Por dia = disponível ÷ dias que faltam, contando hoje; “Dá pra gastar hoje” desconta o que já saiu hoje.</p>
+    </section>
+    <section class="secao texto" id="dois" aria-labelledby="dois-t">
+      <h3 id="dois-t">Usar a dois</h3>
+      <p id="dois-txt">Para lançarem juntos, abra o menu Compartilhar do Claude e convide a outra pessoa como Editor(a). Cada lançamento mostra quem lançou.</p>
+    </section>
+    <section class="secao" id="casal" aria-labelledby="casal-t" hidden>
+      <div class="secao-topo"><h3 id="casal-t">Nomes do casal</h3><button type="button" class="btn-link" data-acao="pessoas-editar" id="pessoas-editar">Editar</button></div>
+      <ul class="resumo" id="casal-nomes"></ul>
+      <div class="aparelho"><p id="aparelho-txt"></p><span aria-hidden="true">·</span><button type="button" class="btn-link" data-acao="pessoa-trocar" id="pessoa-trocar">Trocar</button></div>
+    </section>
+    <section class="secao" id="conta" aria-labelledby="conta-t" hidden>
+      <h3 id="conta-t">Conta</h3>
+      <p class="leg" id="conta-email"></p>
+      <button type="button" class="btn-sec" data-acao="sair" id="btn-sair">Sair</button>
+    </section>
+    <p class="leg rodape" id="rodape"></p>
+  </section>
+  <div class="erro-tela" id="erro-tela" hidden><p>Algo deu errado nesta tela.</p><button type="button" class="btn-prim" id="erro-tentar">Tentar de novo</button></div>
+</main>
+<button type="button" id="btn-add" aria-label="Lançar gasto ou receita"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="nav" aria-label="Seções">
+  <button type="button" data-tela="inicio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg><span>Início</span></button>
+  <button type="button" data-tela="analise"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"/></svg><span>Análise</span></button>
+  <button type="button" data-tela="extrato"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg><span>Extrato</span></button>
+  <button type="button" data-tela="fixas"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Fixas</span></button>
+  <button type="button" data-tela="ajustes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></button>
+</nav>
+<div id="toast" hidden><p id="toast-msg"></p><button type="button" id="toast-acao" hidden></button></div>
+<p class="sr" id="aviso-sr" role="status" aria-live="polite"></p>
+<script id="core">"use strict";
+{
+const MAX = 999999999;
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const FORMAS = Object.freeze({ pix: "Pix", debito: "Débito", credito: "Crédito", dinheiro: "Dinheiro" });
+const TIPOS = ["despesa", "receita"];
+const RE_SEG = /^[A-Za-z0-9_\-.~:@+]+$/;
+const RE_COR = /^#[0-9a-f]{6}$/i;
+const PROIBIDAS = new Set(["__proto__", "constructor", "prototype"]);
+const CATEGORIAS = Object.freeze([
+  ["mercado", "Mercado", "despesa", "#62af7a"], ["alimentacao", "Alimentação fora", "despesa", "#f96f14"],
+  ["transporte", "Transporte", "despesa", "#0a9cff"], ["moradia", "Moradia", "despesa", "#a782c2"],
+  ["contas_casa", "Contas da casa", "despesa", "#c0970b"], ["saude", "Saúde", "despesa", "#09a199"],
+  ["educacao", "Educação", "despesa", "#81af1d"], ["lazer", "Lazer", "despesa", "#ca71e0"],
+  ["compras", "Compras", "despesa", "#cd8256"], ["cuidados", "Cuidados pessoais", "despesa", "#f562a2"],
+  ["assinaturas", "Assinaturas", "despesa", "#22add0"], ["doacoes", "Doações", "despesa", "#8784f9"],
+  // Dia a dia (v1.1): ordem alternada para vizinhas seguirem distintas também para daltonismo
+  ["padaria", "Padaria", "despesa", "#bf8618", "dia"], ["doces", "Doces e balas", "despesa", "#f64acb", "dia"],
+  ["cafe", "Café", "despesa", "#d18190", "dia"], ["bebidas", "Bebidas", "despesa", "#41a1e2", "dia"],
+  ["lanches", "Lanches e salgados", "despesa", "#fd5813", "dia"], ["mercadinho", "Mercadinho", "despesa", "#b976fb", "dia"],
+  ["outros", "Outros", "despesa", "#a69eab"],
+  ["salario", "Salário", "receita", "#0bb980"], ["renda_extra", "Renda extra", "receita", "#b59a0b"],
+  ["aulas_musica", "Aulas de música", "receita", "#a580fe"], ["reembolso", "Reembolso", "receita", "#119fb5"],
+  ["outros_receita", "Outros", "receita", "#aea6b3"],
+].map(([id, nome, tipo, cor, grupo = "geral"]) => Object.freeze({ id, nome, tipo, cor, grupo })));
+const CAT_ID = new Map(CATEGORIAS.map(c => [c.id, c]));
+// Site (v2.0): um login para o casal; cada aparelho escolhe quem é (p1/p2). Nomes editáveis em config/geral.pessoas.
+const PESSOAS_PADRAO = Object.freeze({ p1: "Nathan", p2: "Esposa" });
+const CAT_FIXAS = new Set(["outros", "outros_receita"]);
+const PALETA = Object.freeze(CATEGORIAS.filter(c => c.tipo === "despesa" && c.grupo === "geral").map(c => c.cor));
+// grupo: só gasto pode ser "dia"; ausente ou inválido vale o do padrão (ou "geral")
+const grupoOk = (g, tipo, padrao) => (tipo !== "despesa" ? "geral" : g === "dia" || g === "geral" ? g : padrao || "geral");
+
+const pad = n => String(n).padStart(2, "0");
+const ehInt = v => Number.isSafeInteger(v);
+const ehObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const erro = (code, msg) => Object.assign(new Error(msg), { code });
+
+// Datas
+function partesMes(M) {
+  const m = typeof M === "string" && /^(\d{4})-(\d{2})$/.exec(M);
+  if (!m) return null;
+  const a = +m[1], n = +m[2];
+  return n >= 1 && n <= 12 ? [a, n] : null;
+}
+function mesValido(M) { const p = partesMes(M); return !!p && p[0] >= 2000 && p[0] <= 2099; }
+function diasNoMes(M) {
+  const p = partesMes(M);
+  if (!p) return 0;
+  const [a, m] = p;
+  if (m === 2) return (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0 ? 29 : 28;
+  return m === 4 || m === 6 || m === 9 || m === 11 ? 30 : 31;
+}
+function dataValida(d) {
+  const m = typeof d === "string" && /^(\d{4}-\d{2})-(\d{2})$/.exec(d);
+  return !!m && mesValido(m[1]) && +m[2] >= 1 && +m[2] <= diasNoMes(m[1]);
+}
+const mesDe = d => (dataValida(d) ? d.slice(0, 7) : null);
+function hojeISO(agora = new Date()) {
+  if (!agora || typeof agora.getTime !== "function" || isNaN(agora.getTime())) return null;
+  return `${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}`;
+}
+function addMonths(M, n) {
+  const p = partesMes(M);
+  if (!p || !ehInt(n)) return null;
+  const t = p[0] * 12 + p[1] - 1 + n, a = Math.floor(t / 12);
+  return a >= 1000 && a <= 9999 ? `${a}-${pad(t - a * 12 + 1)}` : null;
+}
+function mesesEntre(A, B) {
+  const a = partesMes(A), b = partesMes(B);
+  return a && b ? b[0] * 12 + b[1] - (a[0] * 12 + a[1]) : null;
+}
+function dataNoMes(M, dia) {
+  const dm = diasNoMes(M);
+  return dm && ehInt(dia) && dia >= 1 ? `${M}-${pad(Math.min(dia, dm))}` : null;
+}
+const utc = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const difDias = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+function rotuloDia(d, hoje) {
+  if (!dataValida(d)) return "";
+  if (dataValida(hoje)) {
+    const k = difDias(d, hoje);
+    if (k === 0) return "Hoje";
+    if (k === 1) return "Ontem";
+  }
+  return `${SEMANA[new Date(utc(d)).getUTCDay()]}, ${+d.slice(8)} ${MES3[+d.slice(5, 7) - 1]}`;
+}
+const nomeMes = M => { const p = partesMes(M); return p ? MESES[p[1] - 1] : ""; };
+const rotuloMes = M => { const p = partesMes(M); return p ? `${MESES[p[1] - 1]} de ${p[0]}` : ""; };
+const mesCurto = M => { const p = partesMes(M); return p ? `${MES3[p[1] - 1]}/${p[0]}` : ""; };
+function rotuloVencimento(d, hoje) {
+  if (!dataValida(d) || !dataValida(hoje)) return "";
+  const k = difDias(hoje, d);
+  return k < 0 ? "Vencida" : k === 0 ? "Vence hoje" : k === 1 ? "Vence amanhã" : `Vence em ${k} dias`;
+}
+
+// Dinheiro (centavos inteiros)
+const milhar = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+function partesValor(c) {
+  const v = ehInt(c) ? c : 0, a = Math.abs(v);
+  return [v < 0 ? "-" : "", Math.floor(a / 100), pad(a % 100)];
+}
+function fmt(c) { const [s, r, ct] = partesValor(c); return `${s}R$ ${milhar(r)},${ct}`; }
+function fmtValor(c) { const [s, r, ct] = partesValor(c); return `${s}${milhar(r)},${ct}`; }
+function fmtCSV(c) { const [s, r, ct] = partesValor(c); return `${s}${r},${ct}`; }
+const pct = (a, b) => (Number.isFinite(a) && Number.isFinite(b) && b > 0 ? Math.round((100 * a) / b) : 0);
+function mascara(t) {
+  const d = String(t ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  return d.length > 9 ? null : d ? +d : 0;
+}
+function parseValor(t) {
+  const s = String(t ?? "").replace(/[^\d.,]/g, "");
+  if (!/\d/.test(s)) return null;
+  let int = s, dec = "";
+  const v = s.lastIndexOf(",");
+  if (v >= 0) {
+    if (s.indexOf(",") !== v) return null;
+    int = s.slice(0, v);
+    dec = s.slice(v + 1);
+    if (dec.includes(".")) return null;
+  } else {
+    const p = s.lastIndexOf(".");
+    if (p >= 0) {
+      const ult = s.slice(p + 1);
+      if (ult.length === 1 || ult.length === 2) { int = s.slice(0, p); dec = ult; }
+      else if (ult.length !== 3) return null;
+    }
+  }
+  if (dec.length > 2) return null;
+  if (int.includes(".") && !/^\d{1,3}(\.\d{3})+$/.test(int)) return null;
+  int = int.replace(/\./g, "");
+  if (int.length > 10) return null;
+  const c = (+int || 0) * 100 + (+dec.padEnd(2, "0") || 0);
+  return c <= MAX ? c : null;
+}
+
+// Parcelas
+function valorParcela(total, n, k) {
+  const base = Math.floor(total / n);
+  return k === 1 ? total - base * (n - 1) : base;
+}
+function cronograma(total, n) {
+  if (!ehInt(total) || !ehInt(n) || total < 0 || n < 1 || n > 1000) return null;
+  return Array.from({ length: n }, (_, i) => valorParcela(total, n, i + 1));
+}
+function totalParcelado(v, n, modo) {
+  if (!ehInt(v) || !ehInt(n) || v < 0 || n < 1) return null;
+  return modo === "parcela" ? v * n : v;
+}
+function parcelaNoMes(p, M) {
+  if (!p || !ehInt(p.total) || !ehInt(p.n) || p.n < 1) return null;
+  const d = mesesEntre(p.inicio, M);
+  if (d === null) return null;
+  const k = d + 1;
+  return k >= 1 && k <= p.n ? { k, valor: valorParcela(p.total, p.n, k) } : null;
+}
+function progresso(p, M) {
+  if (!p || !ehInt(p.total) || !ehInt(p.n) || p.n < 1) return null;
+  const d = mesesEntre(p.inicio, M);
+  if (d === null) return null;
+  const k = d + 1, kk = Math.max(0, Math.min(p.n, k));
+  const pago = kk ? valorParcela(p.total, p.n, 1) + Math.floor(p.total / p.n) * (kk - 1) : 0;
+  return {
+    k, n: p.n, valorMes: k >= 1 && k <= p.n ? valorParcela(p.total, p.n, k) : 0, falta: p.total - pago,
+    fim: addMonths(p.inicio, p.n - 1), estado: k < 1 ? "futuro" : k > p.n ? "concluido" : "ativo",
+  };
+}
+
+// Fixas e meta
+const ativaEm = (r, M) => !!r && mesValido(M) && typeof r.inicio === "string" && r.inicio <= M && (r.fim == null || M <= r.fim);
+function valorBase(r, M) {
+  let v = 0;
+  for (const x of (r && r.valores) || []) if (x.desde <= M) v = x.valor;
+  return v;
+}
+function valorFixa(r, M) {
+  if (!r) return 0;
+  const aj = r.ajustes ? r.ajustes[M] : null;
+  return aj != null && ehInt(aj) ? aj : valorBase(r, M);
+}
+function patchValorFixa(r, M, v, modo) {
+  if (modo === "mes") return { ajustes: { [M]: v } };
+  const valores = ((r && r.valores) || []).filter(x => x.desde < M).map(x => ({ desde: x.desde, valor: x.valor }));
+  valores.push({ desde: M, valor: v });
+  return { valores, ajustes: { [M]: null } };
+}
+function patchInicioFixa(r, novo) {
+  const vs = (r && r.valores) || [];
+  const v0 = vs.length && novo < vs[0].desde ? vs[0].valor : valorBase(r, novo);
+  const ajustes = {};
+  for (const k of Object.keys((r && r.ajustes) || {})) if (k < novo) ajustes[k] = null;
+  return { inicio: novo, valores: [{ desde: novo, valor: v0 }, ...vs.filter(x => x.desde > novo).map(x => ({ desde: x.desde, valor: x.valor }))], ajustes };
+}
+const patchEncerrar = M => ({ fim: addMonths(M, -1) });
+function metaNoMes(cfg, M) {
+  for (const x of (cfg && cfg.metaHistorico) || []) if (M <= x.ate) return x.valor;
+  return cfg && ehInt(cfg.metaEconomia) ? cfg.metaEconomia : 0;
+}
+function patchMeta(cfg, Mc, v) {
+  const h = ((cfg && cfg.metaHistorico) || []).map(x => ({ ate: x.ate, valor: x.valor }));
+  const ant = addMonths(Mc, -1);
+  if (!h.length || h[h.length - 1].ate < ant) h.push({ ate: ant, valor: cfg && ehInt(cfg.metaEconomia) ? cfg.metaEconomia : 0 });
+  return { metaHistorico: h, metaEconomia: v };
+}
+
+function resumoMes(M, dados, hoje) {
+  const recs = (dados && dados.recorrentes) || [], parcs = (dados && dados.parcelamentos) || [];
+  const lancs = (dados && dados.lancamentos) || [], cfg = (dados && dados.config) || {};
+  let receitas = 0, fixas = 0, parcelas = 0, variaveis = 0, credito = 0;
+  for (const r of recs) {
+    if (!ativaEm(r, M)) continue;
+    const v = valorFixa(r, M);
+    if (r.tipo === "receita") receitas += v;
+    else { fixas += v; if (r.forma === "credito") credito += v; }
+  }
+  for (const p of parcs) {
+    const x = parcelaNoMes(p, M);
+    if (x) { parcelas += x.valor; if (p.forma === "credito") credito += x.valor; }
+  }
+  const cats = new Map();
+  for (const l of lancs) {
+    if (l.tipo === "receita") { receitas += l.valor; continue; }
+    variaveis += l.valor;
+    if (l.forma === "credito") credito += l.valor;
+    cats.set(l.cat, (cats.get(l.cat) || 0) + l.valor);
+  }
+  const meta = metaNoMes(cfg, M), livre = receitas - fixas - parcelas - meta, disponivel = livre - variaveis;
+  const porCategoria = [...cats].map(([cat, valor]) => ({ cat, valor, pct: pct(valor, variaveis) }))
+    .sort((a, b) => b.valor - a.valor || cmp(a.cat, b.cat));
+  const mh = mesDe(hoje);
+  const fase = !mh ? null : M < mh ? "passado" : M > mh ? "futuro" : "atual";
+  const r = {
+    receitas, fixas, parcelas, variaveis, meta, livre, disponivel, credito, porCategoria, fase,
+    diasRestantes: null, porDia: null, gastoHoje: null, hojeDisp: null, semSaldoHoje: null, ritmo: null, semMargem: null,
+  };
+  if (fase !== "atual") return r;
+  const dm = diasNoMes(M), dia = +hoje.slice(8, 10), dr = dm - dia + 1;
+  let gh = 0;
+  for (const l of lancs) if (l.tipo === "despesa" && l.data === hoje && l.origem !== "saldo") gh += l.valor;
+  for (const p of parcs) if (p.data === hoje) { const x = parcelaNoMes(p, M); if (x) gh += x.valor; }
+  const base = disponivel + gh;
+  r.diasRestantes = dr;
+  r.porDia = Math.floor(Math.max(0, disponivel) / dr);
+  r.gastoHoje = gh;
+  r.semSaldoHoje = base <= 0;
+  r.hojeDisp = base > 0 ? Math.floor(base / dr) - gh : null;
+  r.ritmo = livre > 0 ? { usadoPct: pct(variaveis, livre), decorridoPct: pct(dia, dm), alerta: variaveis * dm > dia * livre } : null;
+  r.semMargem = livre <= 0;
+  return r;
+}
+
+// Listas
+const normalizar = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const primeiroNome = s => String(s ?? "").trim().split(/\s+/)[0] || "";
+function agruparPorDia(lancs, hoje) {
+  const m = new Map();
+  for (const l of lancs || []) { if (!m.has(l.data)) m.set(l.data, []); m.get(l.data).push(l); }
+  return [...m.keys()].sort().reverse().map(data => {
+    const itens = m.get(data).slice().sort((a, b) => cmp(b.criadoEm || "", a.criadoEm || "") || cmp(a.id, b.id));
+    return { data, rotulo: rotuloDia(data, hoje), itens, total: itens.reduce((s, l) => s + (l.tipo === "despesa" ? l.valor : 0), 0) };
+  });
+}
+function itensFixas(recs, M) {
+  return (recs || []).filter(r => ativaEm(r, M)).map(r => ({
+    id: r.id, tipo: r.tipo, desc: r.desc, cat: r.cat, forma: r.forma, criadoPor: r.criadoPor,
+    dia: Math.min(r.dia, diasNoMes(M)), data: dataNoMes(M, r.dia), valor: valorFixa(r, M),
+    pago: !!(r.pagos && r.pagos[M]), ajustado: !!(r.ajustes && r.ajustes[M] != null),
+  })).sort((a, b) => a.dia - b.dia || cmp(normalizar(a.desc), normalizar(b.desc)));
+}
+function itensParcelas(parcs, M) {
+  return (parcs || []).map(p => {
+    const x = parcelaNoMes(p, M);
+    return x && {
+      id: p.id, tipo: "despesa", desc: p.desc, cat: p.cat, forma: p.forma, criadoPor: p.criadoPor,
+      k: x.k, n: p.n, valor: x.valor, data: dataNoMes(M, dataValida(p.data) ? +p.data.slice(8) : 1),
+    };
+  }).filter(Boolean).sort((a, b) => cmp(a.data, b.data) || cmp(normalizar(a.desc), normalizar(b.desc)));
+}
+function proximasContas(recs, hoje) {
+  const M = mesDe(hoje);
+  if (!M) return [];
+  return itensFixas(recs, M).filter(i => i.tipo === "despesa" && !i.pago)
+    .map(i => ({ ...i, rotulo: rotuloVencimento(i.data, hoje), vencida: i.data < hoje }));
+}
+function sugestoes(hist, texto, tipo, max = 5) {
+  const q = normalizar(texto);
+  if (!q) return [];
+  const itens = (hist || []).filter(h => h && h.desc && !String(h.id || "").startsWith("saldo-") && (h.tipo || "despesa") === tipo)
+    .sort((a, b) => cmp(b.criadoEm || "", a.criadoEm || ""));
+  const vistos = new Set(), pre = [], meio = [];
+  for (const h of itens) {
+    const n = normalizar(h.desc);
+    if (vistos.has(n)) continue;
+    vistos.add(n);
+    if (n.startsWith(q)) pre.push(h); else if (n.includes(q)) meio.push(h);
+  }
+  return pre.concat(meio).slice(0, max).map(h => ({ desc: h.desc, cat: h.cat }));
+}
+function rankCategorias(lancs, tipo, ativas) {
+  const uso = new Map();
+  for (const l of lancs || []) if (l.tipo === tipo) uso.set(l.cat, (uso.get(l.cat) || 0) + 1);
+  return (ativas || []).filter(c => c.tipo === tipo).map((c, i) => ({ c, i, u: uso.get(c.id) || 0 }))
+    .sort((a, b) => b.u - a.u || a.i - b.i).map(x => x.c);
+}
+function categoriasEfetivas(docs) {
+  const porId = new Map((docs || []).filter(d => d && typeof d.id === "string").map(d => [d.id, d]));
+  const padrao = CATEGORIAS.map(p => {
+    const d = porId.get(p.id) || {};
+    return {
+      id: p.id, nome: typeof d.nome === "string" && d.nome.trim() ? d.nome.trim() : p.nome, tipo: p.tipo,
+      cor: RE_COR.test(d.cor) ? d.cor : p.cor, grupo: grupoOk(d.grupo, p.tipo, p.grupo), arquivada: !CAT_FIXAS.has(p.id) && d.arquivada === true, padrao: true,
+    };
+  });
+  const novas = [...porId.values()].filter(d => !CAT_ID.has(d.id) && TIPOS.includes(d.tipo) && typeof d.nome === "string" && d.nome.trim())
+    .sort((a, b) => cmp(a.criadoEm || "", b.criadoEm || "") || cmp(normalizar(a.nome), normalizar(b.nome)))
+    .map(d => ({ id: d.id, nome: d.nome.trim(), tipo: d.tipo, cor: RE_COR.test(d.cor) ? d.cor : PALETA[0], grupo: grupoOk(d.grupo, d.tipo), arquivada: d.arquivada === true, padrao: false }));
+  return padrao.concat(novas);
+}
+function filtrarItens(itens, f, meuId) {
+  f = f || {};
+  const q = normalizar(f.texto);
+  return (itens || []).filter(i =>
+    (!f.tipo || f.tipo === "todos" || i.tipo === f.tipo) &&
+    (!f.cat || i.cat === f.cat) &&
+    (!f.quem || (f.quem === "eu" ? meuId != null && i.criadoPor === meuId : i.criadoPor === f.quem)) &&
+    (!q || normalizar(`${i.desc || ""} ${i.catNome || ""}`).includes(q)));
+}
+function cardFechamento(Mp, resP, temLanc, cfg, idsDoMes) {
+  if (!temLanc || !resP || !ehInt(resP.disponivel) || resP.disponivel === 0 || Math.abs(resP.disponivel) > MAX) return null;
+  if (cfg && cfg.fechamentos && cfg.fechamentos[Mp] != null) return null;
+  const id = "saldo-" + Mp;
+  if (idsDoMes && (typeof idsDoMes.has === "function" ? idsDoMes.has(id) : idsDoMes.includes(id))) return null;
+  const rec = resP.disponivel > 0;
+  return { id, tipo: rec ? "receita" : "despesa", valor: Math.abs(resP.disponivel), desc: "Saldo de " + nomeMes(Mp), cat: rec ? "outros_receita" : "outros", origem: "saldo" };
+}
+
+// Dia a dia e análise (só gastos; receitas são ignoradas)
+const normDesc = s => normalizar(s);
+const ehGasto = l => !!l && l.tipo !== "receita" && ehInt(l.valor) && l.valor > 0;
+const maisRecente = (a, b) => cmp(a.data || "", b.data || "") || cmp(a.criadoEm || "", b.criadoEm || "") || cmp(String(a.id ?? ""), String(b.id ?? ""));
+const idsDia = cats => new Set((cats || []).filter(c => c && c.tipo === "despesa" && c.grupo === "dia").map(c => c.id));
+function faseDe(M, hoje) {
+  const mh = mesDe(hoje);
+  return !mh || !mesValido(M) ? null : M < mh ? "passado" : M > mh ? "futuro" : "atual";
+}
+function agruparItens(lancs) {
+  const m = new Map();
+  for (const l of lancs || []) {
+    const chave = ehGasto(l) ? normDesc(l.desc) : "";
+    if (!chave) continue;
+    const g = m.get(chave);
+    if (!g) { m.set(chave, { chave, n: 1, total: l.valor, ult: l }); continue; }
+    g.n += 1;
+    g.total += l.valor;
+    if (maisRecente(l, g.ult) > 0) g.ult = l;
+  }
+  return [...m.values()].map(({ chave, n, total, ult }) => ({
+    chave, desc: String(ult.desc).trim(), n, total, ultimoValor: ult.valor, ultimaData: ult.data || null, cat: ult.cat, forma: ult.forma || null,
+  })).sort((a, b) => b.total - a.total || b.n - a.n || cmp(a.chave, b.chave));
+}
+function rankingCategorias(itens, anteriores) {
+  const somar = lista => {
+    const m = new Map();
+    for (const l of lista || []) {
+      if (!ehGasto(l)) continue;
+      const x = m.get(l.cat) || { total: 0, n: 0 };
+      x.total += l.valor;
+      x.n += 1;
+      m.set(l.cat, x);
+    }
+    return m;
+  };
+  const atual = somar(itens), ant = anteriores ? somar(anteriores) : null;
+  const totalGeral = [...atual.values()].reduce((s, x) => s + x.total, 0);
+  const compara = !!ant && [...ant.values()].reduce((s, x) => s + x.total, 0) > 0;
+  return [...atual].map(([cat, { total, n }]) => {
+    const a = compara ? ant.get(cat) : null;
+    return { cat, total, n, pct: totalGeral > 0 ? Math.round((total * 100) / totalGeral) : 0, delta: a ? total - a.total : null, novo: compara && !a };
+  }).sort((x, y) => y.total - x.total || y.n - x.n || cmp(x.cat, y.cat));
+}
+function corteMesmoDia(lancs, Mant, dia) {
+  const dm = diasNoMes(Mant);
+  if (!dm || !ehInt(dia) || dia < 1) return [];
+  const lim = Math.min(dia, dm);
+  return (lancs || []).filter(l => l && dataValida(l.data) && l.data.slice(0, 7) === Mant && +l.data.slice(8) <= lim);
+}
+// mediaDia: ÷ dia de hoje no mês atual, ÷ diasNoMes nos passados, null no futuro
+function resumoDiaADia(lancs, cats, M, hoje) {
+  const dia = idsDia(cats);
+  let total = 0, n = 0, mes = 0;
+  for (const l of lancs || []) {
+    if (!ehGasto(l)) continue;
+    mes += l.valor;
+    if (dia.has(l.cat)) { total += l.valor; n += 1; }
+  }
+  const f = faseDe(M, hoje), dm = diasNoMes(M), d = f === "atual" ? +hoje.slice(8, 10) : 0;
+  return {
+    total, n, mediaDia: f === "atual" ? Math.floor(total / d) : f === "passado" ? Math.floor(total / dm) : null,
+    pctDoMes: pct(total, mes), projecao: f === "atual" && d >= 5 ? Math.floor((total * dm) / d) : null,
+  };
+}
+function frequentesDiaADia(lancs, cats, max = 4) {
+  const dia = idsDia(cats);
+  return agruparItens((lancs || []).filter(l => l && dia.has(l.cat))).filter(i => i.n >= 2)
+    .sort((a, b) => b.n - a.n || cmp(b.ultimaData || "", a.ultimaData || "") || cmp(a.chave, b.chave)).slice(0, Math.max(0, max));
+}
+
+// Validação
+const MSG_MAX = "O valor máximo é R$ 9.999.999,99.";
+function erroValor(v) { return !ehInt(v) || v <= 0 ? "Digite um valor." : v > MAX ? MSG_MAX : null; }
+function erroParcelas(v, n, modo, min) {
+  if (!ehInt(n) || n < min || n > 72) return { campo: "n", msg: `Parcelas: de ${min} a 72.` };
+  const total = totalParcelado(v, n, modo);
+  if (total > MAX) return { campo: "valor", msg: "O total passa de R$ 9.999.999,99." };
+  if (total < n) return { campo: "valor", msg: `Valor pequeno demais para ${n} parcelas.` };
+  return null;
+}
+function validarLancamento(l) {
+  if (!l || !TIPOS.includes(l.tipo)) return { campo: "tipo", msg: "Escolha gasto ou receita." };
+  const m = erroValor(l.valor);
+  if (m) return { campo: "valor", msg: m };
+  if (l.parcelado) { const e = erroParcelas(l.valor, l.n, l.modo, 1); if (e) return e; }
+  if (!l.cat) return { campo: "cat", msg: "Escolha uma categoria." };
+  if (!dataValida(l.data)) return { campo: "data", msg: "Data inválida." };
+  if (l.tipo === "despesa" && !FORMAS[l.forma] && l.origem !== "saldo") return { campo: "forma", msg: "Escolha a forma de pagamento." };
+  return null;
+}
+function validarFixa(f) {
+  if (!f || !TIPOS.includes(f.tipo)) return { campo: "tipo", msg: "Escolha conta ou renda." };
+  if (!String(f.desc ?? "").trim()) return { campo: "desc", msg: "Dê um nome à conta." };
+  const m = erroValor(f.valor);
+  if (m) return { campo: "valor", msg: m };
+  if (!f.cat) return { campo: "cat", msg: "Escolha uma categoria." };
+  if (!ehInt(f.dia) || f.dia < 1 || f.dia > 31) return { campo: "dia", msg: "Dia: de 1 a 31." };
+  if (!mesValido(f.inicio)) return { campo: "inicio", msg: "Mês inválido." };
+  if (f.fim != null && (!mesValido(f.fim) || f.fim < f.inicio)) return { campo: "fim", msg: "O fim precisa ser depois do início." };
+  return null;
+}
+function validarParcelamento(p) {
+  if (!p) return { campo: "valor", msg: "Digite um valor." };
+  const m = erroValor(p.valor);
+  if (m) return { campo: "valor", msg: m };
+  const e = erroParcelas(p.valor, p.n, p.modo, 2);
+  if (e) return e;
+  if (!p.cat) return { campo: "cat", msg: "Escolha uma categoria." };
+  if (!mesValido(p.inicio)) return { campo: "inicio", msg: "Mês inválido." };
+  return null;
+}
+function validarCategoria(c, ativasDoTipo) {
+  const nome = String((c && c.nome) ?? "").trim();
+  if (!nome) return { campo: "nome", msg: "Dê um nome à categoria." };
+  if (nome.length > 24) return { campo: "nome", msg: "Use até 24 caracteres." };
+  const n = normalizar(nome);
+  if ((ativasDoTipo || []).some(a => a.id !== (c && c.id) && normalizar(a.nome) === n)) return { campo: "nome", msg: "Já existe uma categoria com esse nome." };
+  return null;
+}
+
+// Saneamento de documentos lidos do banco
+const texto = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const inteiro = (v, min, max) => (ehInt(v) && v >= min && v <= max ? v : null);
+const catOk = (c, tipo) => (typeof c === "string" && RE_SEG.test(c) ? c : tipo === "receita" ? "outros_receita" : "outros");
+const pessoasOk = o => ({ p1: texto(ehObj(o) ? o.p1 : "", 24) || PESSOAS_PADRAO.p1, p2: texto(ehObj(o) ? o.p2 : "", 24) || PESSOAS_PADRAO.p2 });
+function porMes(o, f) {
+  const r = {};
+  if (ehObj(o)) for (const k of Object.keys(o)) if (mesValido(k)) { const v = f(o[k]); if (v !== undefined) r[k] = v; }
+  return r;
+}
+function sanear(tipoDoc, id, d, M) {
+  if (!ehObj(d) || typeof id !== "string" || !RE_SEG.test(id)) return null;
+  const forma = FORMAS[d.forma] ? d.forma : null;
+  const criadoPor = typeof d.criadoPor === "string" && d.criadoPor ? d.criadoPor : null;
+  const criadoEm = typeof d.criadoEm === "string" ? d.criadoEm : "", atualizadoEm = typeof d.atualizadoEm === "string" ? d.atualizadoEm : "";
+  if (tipoDoc === "config") {
+    return {
+      schema: 1, metaEconomia: inteiro(d.metaEconomia, 0, MAX) ?? 0,
+      metaHistorico: (Array.isArray(d.metaHistorico) ? d.metaHistorico : [])
+        .filter(x => ehObj(x) && mesValido(x.ate) && inteiro(x.valor, 0, MAX) !== null)
+        .map(x => ({ ate: x.ate, valor: x.valor })).sort((a, b) => cmp(a.ate, b.ate)),
+      fechamentos: porMes(d.fechamentos, v => (v === "lancado" || v === "ignorado" || v === null ? v : undefined)),
+      meses: porMes(d.meses, v => (v === true ? true : undefined)), pessoas: pessoasOk(d.pessoas), atualizadoEm,
+    };
+  }
+  if (tipoDoc === "categoria") {
+    const p = CAT_ID.get(id), tipo = p ? p.tipo : TIPOS.includes(d.tipo) ? d.tipo : null;
+    const nome = texto(d.nome, 24) || (p ? p.nome : "");
+    if (!tipo || !nome) return null;
+    return { id, nome, tipo, cor: RE_COR.test(d.cor) ? d.cor.toLowerCase() : p ? p.cor : PALETA[0], grupo: grupoOk(d.grupo, tipo, p && p.grupo), arquivada: d.arquivada === true, criadoEm, atualizadoEm };
+  }
+  if (tipoDoc === "recorrente") {
+    const desc = texto(d.desc, 40), dia = inteiro(d.dia, 1, 31);
+    if (!TIPOS.includes(d.tipo) || !mesValido(d.inicio) || !desc || dia === null) return null;
+    const vals = new Map();
+    for (const x of Array.isArray(d.valores) ? d.valores : []) if (ehObj(x) && mesValido(x.desde) && inteiro(x.valor, 1, MAX) !== null) vals.set(x.desde, x.valor);
+    if (!vals.size) return null;
+    return {
+      id, tipo: d.tipo, desc, cat: catOk(d.cat, d.tipo), dia, inicio: d.inicio, fim: mesValido(d.fim) ? d.fim : null,
+      valores: [...vals].sort((a, b) => cmp(a[0], b[0])).map(([desde, valor]) => ({ desde, valor })),
+      ajustes: porMes(d.ajustes, v => (v === null ? null : inteiro(v, 1, MAX) ?? undefined)),
+      pagos: porMes(d.pagos, v => (typeof v === "boolean" ? v : undefined)), forma, criadoPor, criadoEm, atualizadoEm,
+    };
+  }
+  if (tipoDoc === "parcelamento") {
+    const n = inteiro(d.n, 2, 72), total = inteiro(d.total, 1, MAX);
+    if (n === null || total === null || total < n || !mesValido(d.inicio)) return null;
+    return { id, desc: texto(d.desc, 60), cat: catOk(d.cat, "despesa"), data: dataValida(d.data) ? d.data : null, total, n, inicio: d.inicio, forma, criadoPor, criadoEm, atualizadoEm };
+  }
+  if (tipoDoc === "lancamento") {
+    if (!TIPOS.includes(d.tipo) || inteiro(d.valor, 1, MAX) === null) return null;
+    const Mx = mesValido(M) ? M : mesDe(d.data);
+    if (!Mx) return null;
+    const data = dataValida(d.data) && d.data.slice(0, 7) === Mx ? d.data : dataNoMes(Mx, dataValida(d.data) ? +d.data.slice(8) : 1);
+    return {
+      id, tipo: d.tipo, valor: d.valor, desc: texto(d.desc, 60), cat: catOk(d.cat, d.tipo), data,
+      forma: d.tipo === "receita" ? null : forma, origem: d.origem === "saldo" ? "saldo" : null, criadoPor, criadoEm, atualizadoEm,
+    };
+  }
+  return null;
+}
+
+// CSV do mês
+function celula(s) {
+  s = String(s ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function csvMes(M, dados, nomeCat, nomeDe) {
+  const nc = typeof nomeCat === "function" ? nomeCat : c => c;
+  const nd = typeof nomeDe === "function" ? nomeDe : () => "";
+  const d = dados || {}, linhas = [];
+  const lancs = (d.lancamentos || []).slice().sort((a, b) => cmp(a.data, b.data) || cmp(a.criadoEm || "", b.criadoEm || ""));
+  for (const l of lancs) linhas.push([l.data, l.tipo, l.desc, nc(l.cat, l.tipo), l.forma, l.valor, nd(l.criadoPor), l.origem === "saldo" ? "Saldo do mês anterior" : "Lançamento"]);
+  for (const f of itensFixas(d.recorrentes, M)) linhas.push([f.data, f.tipo, f.desc, nc(f.cat, f.tipo), f.forma, f.valor, nd(f.criadoPor), f.tipo === "receita" ? "Renda fixa" : "Conta fixa"]);
+  for (const p of itensParcelas(d.parcelamentos, M)) linhas.push([p.data, "despesa", p.desc, nc(p.cat, "despesa"), p.forma, p.valor, nd(p.criadoPor), `Parcela ${p.k}/${p.n}`]);
+  linhas.sort((a, b) => cmp(a[0], b[0]));
+  const corpo = linhas.map(([data, tipo, desc, cat, forma, valor, quem, origem]) =>
+    [data, tipo === "receita" ? "Receita" : "Gasto", celula(desc), celula(cat), FORMAS[forma] || "", fmtCSV(tipo === "receita" ? valor : -valor), celula(quem), celula(origem)].join(";"));
+  return "﻿" + ["data;tipo;descricao;categoria;forma;valor;quem;origem", ...corpo].map(l => l + "\r\n").join("");
+}
+
+// Utilitários e shim do banco
+function deepMerge(a, b) {
+  if (!ehObj(b)) return b === undefined ? a : b;
+  const out = ehObj(a) ? { ...a } : {};
+  for (const k of Object.keys(b)) {
+    if (PROIBIDAS.has(k)) continue;
+    out[k] = ehObj(b[k]) ? deepMerge(out[k], b[k]) : b[k];
+  }
+  return out;
+}
+function congelar(v) {
+  if (v && typeof v === "object" && !Object.isFrozen(v)) { Object.freeze(v); for (const k of Object.keys(v)) congelar(v[k]); }
+  return v;
+}
+function validarPath(p, doc) {
+  const s = typeof p === "string" ? p.split("/") : [];
+  if (!s.length || !s.every(x => RE_SEG.test(x)) || (s.length % 2 === 0) !== doc) throw new TypeError("Caminho inválido: " + String(p));
+}
+function criarShim(storage) {
+  const CHAVE = "sobra.local.v1";
+  const banco = Object.create(null), ouvintes = new Set();
+  let persistente = false;
+  if (storage) {
+    try {
+      const t = storage.getItem(CHAVE), o = t ? JSON.parse(t) : {};
+      if (ehObj(o)) for (const k of Object.keys(o)) {
+        try { validarPath(k, true); if (ehObj(o[k])) banco[k] = o[k]; } catch (e) { /* entrada inválida descartada */ }
+      }
+      storage.setItem(CHAVE, JSON.stringify(banco));
+      persistente = true;
+    } catch (e) { persistente = false; }
+  }
+  const tem = p => Object.prototype.hasOwnProperty.call(banco, p);
+  const copia = v => JSON.parse(JSON.stringify(v));
+  const meta = () => ({ fromCache: false, hasPendingWrites: false });
+  function snapDoc(p) {
+    const ex = tem(p), v = ex ? congelar(copia(banco[p])) : undefined;
+    return { id: p.slice(p.lastIndexOf("/") + 1), exists: ex, data: () => v, metadata: meta() };
+  }
+  function snapCol(p) {
+    const pre = p + "/";
+    const docs = Object.keys(banco).filter(k => k.startsWith(pre) && k.indexOf("/", pre.length) < 0).sort().map(snapDoc);
+    return { docs, size: docs.length, empty: docs.length === 0, docChanges: () => [], metadata: meta() };
+  }
+  function emitir(o) { if (o.ativo) o.next(o.col ? snapCol(o.path) : snapDoc(o.path)); }
+  function gravar(p, v) {
+    const tinha = tem(p), antes = banco[p];
+    if (v === undefined) delete banco[p]; else banco[p] = v;
+    if (persistente) {
+      try { storage.setItem(CHAVE, JSON.stringify(banco)); } catch (e) {
+        if (tinha) banco[p] = antes; else delete banco[p];
+        throw erro("unknown", "Não foi possível gravar neste aparelho.");
+      }
+    }
+    const col = p.slice(0, p.lastIndexOf("/"));
+    for (const o of ouvintes) if (o.path === p || o.path === col) Promise.resolve().then(() => emitir(o));
+  }
+  function ouvir(p, col, next, err) {
+    if (typeof next !== "function") throw new TypeError("onSnapshot precisa de uma função.");
+    const o = { path: p, col, next, err, ativo: true };
+    ouvintes.add(o);
+    Promise.resolve().then(() => emitir(o));
+    return () => { o.ativo = false; ouvintes.delete(o); };
+  }
+  const assinc = f => new Promise((res, rej) => { try { res(f()); } catch (e) { rej(e); } });
+  const objeto = d => { if (!ehObj(d)) throw erro("invalid_argument", "Dados inválidos."); return copia(d); };
+  function docRef(p) {
+    validarPath(p, true);
+    return Object.freeze({
+      id: p.slice(p.lastIndexOf("/") + 1), path: p,
+      get: () => assinc(() => snapDoc(p)),
+      set: d => assinc(() => { gravar(p, objeto(d)); }),
+      update: d => assinc(() => {
+        const o = objeto(d);
+        if (!tem(p)) throw erro("not_found", "Documento não existe.");
+        gravar(p, deepMerge(banco[p], o));
+      }),
+      delete: () => assinc(() => { if (tem(p)) gravar(p, undefined); }),
+      onSnapshot: (next, err) => ouvir(p, false, next, err),
+    });
+  }
+  function colRef(p) {
+    validarPath(p, false);
+    return Object.freeze({
+      id: p.slice(p.lastIndexOf("/") + 1), path: p,
+      doc: id => { if (typeof id !== "string") throw new TypeError("Id inválido."); return docRef(p + "/" + id); },
+      get: () => assinc(() => snapCol(p)),
+      onSnapshot: (next, err) => ouvir(p, true, next, err),
+    });
+  }
+  return Object.freeze({ doc: docRef, collection: colRef, persistente });
+}
+
+// Adaptador Firestore (site): mesma interface do db do artifact e do shim, com a semântica dele.
+// FB = módulo do Firebase (bundle ou falso dos testes); fs = instância do Firestore; raiz = doc onde ficam os dados do casal.
+const ERROS_FS = Object.freeze({
+  "permission-denied": "permission_denied", unauthenticated: "permission_denied", "not-found": "not_found",
+  unavailable: "unavailable", "deadline-exceeded": "unavailable", "resource-exhausted": "resource_exhausted", "invalid-argument": "invalid_argument",
+});
+const CODIGOS_APP = new Set(Object.values(ERROS_FS));
+function erroFirestore(e) {
+  const c = String((e && e.code) || "").replace(/^firestore\//, "");
+  const x = erro(CODIGOS_APP.has(c) ? c : ERROS_FS[c] || "unavailable", (e && e.message) || "Falha no banco.");
+  if (e && e !== x) x.causa = e;
+  return x;
+}
+// Objeto simples de qualquer realm (protótipo Object.prototype ou null); FieldPath, Date etc. não são achatados
+const simples = v => { if (v === null || typeof v !== "object" || Array.isArray(v)) return false; const p = Object.getPrototypeOf(v); return p === null || Object.getPrototypeOf(p) === null; };
+function criarAdaptador(FB, fs, raiz) {
+  const pre = raiz ? String(raiz).replace(/\/+$/, "") + "/" : "";
+  // updateDoc SUBSTITUI mapas aninhados; o db do artifact fazia merge. Achata objetos simples em caminhos de campo
+  // (FieldPath, forma varargs): {pagos: {"2026-12": true}} → FieldPath("pagos", "2026-12"). Arrays e valores não-objeto
+  // substituem o campo; objeto aninhado vazio não gera nada; undefined é ignorado (como no shim).
+  function achatar(d) {
+    if (!simples(d)) throw Object.assign(new Error("Dados inválidos."), { code: "invalid-argument" });
+    const pares = [];
+    const ir = (o, cam) => {
+      for (const k of Object.keys(o)) {
+        const v = o[k];
+        if (PROIBIDAS.has(k) || v === undefined) continue;
+        if (simples(v)) ir(v, cam.concat(k));
+        else pares.push(new FB.FieldPath(...cam, k), v);
+      }
+    };
+    ir(d, []);
+    return pares;
+  }
+  const meta = m => ({ fromCache: !!(m && m.fromCache), hasPendingWrites: !!(m && m.hasPendingWrites) });
+  // exists é método no Firestore; o app espera booleano
+  const snapDoc = s => ({ id: s.id, exists: typeof s.exists === "function" ? s.exists() : !!s.exists, data: () => s.data(), metadata: meta(s.metadata) });
+  const snapCol = q => {
+    const docs = q.docs.map(snapDoc);
+    return {
+      docs, size: docs.length, empty: docs.length === 0, metadata: meta(q.metadata),
+      docChanges: () => q.docChanges().map(c => ({ type: c.type, oldIndex: c.oldIndex, newIndex: c.newIndex, doc: snapDoc(c.doc) })),
+    };
+  };
+  const prometer = f => new Promise((res, rej) => {
+    try { Promise.resolve(f()).then(res, e => rej(erroFirestore(e))); } catch (e) { rej(erroFirestore(e)); }
+  });
+  // includeMetadataChanges: sem ele a troca do cache pelo servidor (mesmos dados) não chama o callback e o app acusa "desatualizado"
+  function ouvir(alvo, conv, next, err) {
+    if (typeof next !== "function") throw new TypeError("onSnapshot precisa de uma função.");
+    return FB.onSnapshot(alvo, { includeMetadataChanges: true }, s => next(conv(s)), e => { if (typeof err === "function") err(erroFirestore(e)); });
+  }
+  function docRef(p) {
+    validarPath(p, true);
+    const r = FB.doc(fs, pre + p);
+    return Object.freeze({
+      id: p.slice(p.lastIndexOf("/") + 1), path: p,
+      get: () => prometer(() => FB.getDoc(r).then(snapDoc)),
+      set: d => prometer(() => { if (!simples(d)) throw Object.assign(new Error("Dados inválidos."), { code: "invalid-argument" }); return FB.setDoc(r, d); }),
+      update: d => prometer(() => { const a = achatar(d); return a.length ? FB.updateDoc(r, ...a) : undefined; }),
+      delete: () => prometer(() => FB.deleteDoc(r)),
+      onSnapshot: (next, err) => ouvir(r, snapDoc, next, err),
+    });
+  }
+  // get() pontual (mês anterior, backup): sem internet o getDocs devolve só o que estiver no cache (às vezes nada) e
+  // sem erro. O app trata get() como leitura confirmada; resultado só do cache vira "unavailable" (o backup falha
+  // com aviso em vez de sair incompleto, e o card de fechamento não soma um mês vazio).
+  const confirmada = q => {
+    if (q && q.metadata && q.metadata.fromCache) throw Object.assign(new Error("Sem conexão: leitura só do cache."), { code: "unavailable" });
+    return snapCol(q);
+  };
+  function colRef(p) {
+    validarPath(p, false);
+    const r = FB.collection(fs, pre + p);
+    return Object.freeze({
+      id: p.slice(p.lastIndexOf("/") + 1), path: p,
+      doc: id => { if (typeof id !== "string") throw new TypeError("Id inválido."); return docRef(p + "/" + id); },
+      get: () => prometer(() => FB.getDocs(r).then(confirmada)),
+      onSnapshot: (next, err) => ouvir(r, snapCol, next, err),
+    });
+  }
+  // escritaDireta: o SDK ordena e persiste as escritas; o app não precisa da fila por documento (ver escrever())
+  return Object.freeze({ doc: docRef, collection: colRef, persistente: true, escritaDireta: true });
+}
+
+globalThis.Core = Object.freeze({
+  MAX, FORMAS, CATEGORIAS, PALETA,
+  hojeISO, mesDe, mesValido, dataValida, diasNoMes, addMonths, mesesEntre, dataNoMes, difDias,
+  rotuloDia, rotuloMes, mesCurto, nomeMes, rotuloVencimento,
+  fmt, fmtValor, fmtCSV, pct, mascara, parseValor,
+  cronograma, totalParcelado, parcelaNoMes, progresso,
+  ativaEm, valorFixa, patchValorFixa, patchInicioFixa, patchEncerrar, metaNoMes, patchMeta, resumoMes,
+  agruparPorDia, itensFixas, itensParcelas, proximasContas, sugestoes, rankCategorias, categoriasEfetivas,
+  filtrarItens, normalizar, primeiroNome, cardFechamento,
+  normDesc, agruparItens, rankingCategorias, corteMesmoDia, resumoDiaADia, frequentesDiaADia,
+  validarLancamento, validarFixa, validarParcelamento, validarCategoria, sanear, csvMes, deepMerge, criarShim,
+  PESSOAS_PADRAO, criarAdaptador, erroFirestore,
+});
+}
+</script>
+<script>"use strict";
+{
+// ╔══════════════════════════════════════════════════════════════════════════════════════╗
+// ║ CONFIGURAÇÃO DO FIREBASE                                                             ║
+// ║ Cole aqui o objeto firebaseConfig (console do Firebase → Configurações do projeto →  ║
+// ║ Seus apps → app da Web), no lugar de null. Com null, o site abre em modo local.       ║
+// ║ Estes dados são públicos por natureza (vão para o navegador); quem protege os dados   ║
+// ║ do casal são o login e as regras do Firestore, não o sigilo desta configuração.       ║
+// ╚══════════════════════════════════════════════════════════════════════════════════════╝
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA-DjGWjKiJZrIQm-_BpNI1eiY5cV2dYvA",
+  authDomain: "sobra-casal.firebaseapp.com",
+  projectId: "sobra-casal",
+  storageBucket: "sobra-casal.firebasestorage.app",
+  messagingSenderId: "997499069194",
+  appId: "1:997499069194:web:3ad9a7bfe900b4e66fd0f3",
+};
+// ═════════════════════════════════════ fim da configuração ═════════════════════════════
+
+const C = globalThis.Core;
+const PRAZO_CONEXAO = 10000, PRAZO_SALVAR = 4000, DESFAZER_MS = 8000, TOAST_MS = 4000;
+const TELAS = ["inicio", "analise", "extrato", "fixas", "ajustes"];
+const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ESC[c]);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const COR_OK = /^#[0-9a-f]{6}$/i;
+const clonar = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
+const agoraISO = () => new Date().toISOString();
+const MSG_ERRO = {
+  permissao: "Sem permissão para editar. Peça para ser convidada(o) como Editor(a).",
+  limite: "Limite de uso do Claude atingido. Tente mais tarde.",
+  revogado: "O acesso aos dados foi encerrado. Abra o app de novo pelo Claude.",
+  rede: "Sem conexão. Não foi possível salvar. Tente de novo.",
+  sumiu: "Este item foi excluído por outra pessoa.",
+  outro: "Algo deu errado ao salvar. Tente de novo.",
+};
+// No site (Firebase) as causas mudam: regras não publicadas e cota do plano gratuito
+const MSG_ERRO_FB = {
+  permissao: "Sem permissão no banco. Confira se as regras do Firebase foram publicadas (passo do guia).",
+  limite: "Limite de uso do banco atingido. Tente mais tarde.",
+};
+const MSG_LOGIN = {
+  "invalid-credential": "E-mail ou senha incorretos.", "invalid-login-credentials": "E-mail ou senha incorretos.",
+  "wrong-password": "E-mail ou senha incorretos.", "user-not-found": "E-mail ou senha incorretos.",
+  "too-many-requests": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+  "network-request-failed": "Sem conexão. Confira a internet e tente de novo.",
+  "invalid-email": "E-mail inválido.",
+};
+const TXT_DOIS = {
+  claude: "Para lançarem juntos, abra o menu Compartilhar do Claude e convide a outra pessoa como Editor(a). Cada lançamento mostra quem lançou.",
+  site: "Os dois entram com o mesmo e-mail e senha do casal. Em cada celular, escolham quem está usando. Para abrir como app: no navegador, 'Adicionar à tela inicial'.",
+};
+
+// Armazenamento do aparelho (pode faltar ou lançar exceção)
+const armazem = (() => {
+  let ls = null;
+  try { ls = window.localStorage; ls.setItem("sobra.teste", "1"); ls.removeItem("sobra.teste"); } catch (e) { ls = null; }
+  const mem = new Map();
+  return {
+    ok: !!ls,
+    getItem(k) { try { if (ls) return ls.getItem(k); } catch (e) { /* cai para a memória */ } return mem.has(k) ? mem.get(k) : null; },
+    setItem(k, v) { mem.set(k, String(v)); if (ls) ls.setItem(k, String(v)); },
+  };
+})();
+const pref = {
+  ler(k, padrao) { try { const v = armazem.getItem(k); return v == null ? padrao : JSON.parse(v); } catch (e) { return padrao; } },
+  gravar(k, v) { try { armazem.setItem(k, JSON.stringify(v)); } catch (e) { /* conveniência apenas */ } },
+};
+
+const S = {
+  modo: null, db: null, user: null, dl: null,
+  meuId: null, nomes: Object.create(null), podeEscrever: null, leituraMotivo: null, revogado: false, limite: false,
+  bootLento: false, pronto: false, erroTela: false,
+  hoje: "", mesAtual: "", mesExibido: "", tela: "inicio",
+  config: C.sanear("config", "geral", {}), configExiste: false, configPedido: false,
+  catsDocs: [], cats: C.categoriasEfetivas([]), recorrentes: [], parcelamentos: [], meses: new Map(), anterior: null,
+  filtros: { texto: "", tipo: "todos", cat: "", quem: "" }, filtroAnalise: "mes",
+  forma: "pix", onb: {}, catTipo: "despesa", backup: null, tratados: new Set(), pendentes: new Set(), indexando: new Set(),
+  fb: null, saindo: false, bootFalhou: false,
+};
+
+// Identidade (quem lançou). Artifact: user.id() e profiles do Claude. Site: um login só para o casal e, em cada
+// aparelho, a pessoa escolhida (p1/p2, em localStorage["sobra.pessoa"]); os nomes ficam em config/geral.pessoas.
+const CHAVE_PESSOA = "sobra.pessoa";
+const identidade = {
+  casal: false,
+  meuId: () => S.meuId,
+  pessoas: () => S.config.pessoas || C.PESSOAS_PADRAO,
+  nomePessoa(id) { return id === "p1" || id === "p2" ? identidade.pessoas()[id] : ""; },
+  nomeDe(id) {
+    if (!id) return "";
+    if (identidade.casal) return id === S.meuId ? "Você" : identidade.nomePessoa(id);
+    if (!S.user || !S.meuId) return "";
+    if (id === S.meuId) return "Você";
+    return id in S.nomes ? S.nomes[id] || "Outra pessoa" : "";
+  },
+  nomeCSV(id) {
+    if (!id) return "";
+    if (identidade.casal) return identidade.nomePessoa(id);
+    return S.nomes[id] || (id === S.meuId ? "Você" : "Outra pessoa");
+  },
+  lerPessoa() { const v = armazem.getItem(CHAVE_PESSOA); return v === "p1" || v === "p2" ? v : null; },
+  gravarPessoa(id) { try { armazem.setItem(CHAVE_PESSOA, id); } catch (e) { /* fica só nesta sessão */ } S.meuId = id; },
+};
+const cru = new WeakMap();
+const brutos = { config: null, categorias: [], recorrentes: [], parcelamentos: [] };
+
+function hojeAgora() {
+  const f = globalThis.__SOBRA_HOJE__;
+  return typeof f === "string" && C.dataValida(f) ? f : C.hojeISO(new Date());
+}
+function novoId() {
+  const c = globalThis.crypto;
+  try { if (c && typeof c.randomUUID === "function") return c.randomUUID(); } catch (e) { /* segue para o fallback */ }
+  try {
+    if (c && typeof c.getRandomValues === "function") {
+      const b = c.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 15) | 64;
+      b[8] = (b[8] & 63) | 128;
+      const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+      return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+    }
+  } catch (e) { /* segue para o fallback */ }
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+}
+
+// Erros e modos
+function classe(e) {
+  const c = e && e.code;
+  if (c === "permission_denied") return "permissao";
+  if (c === "invalid_argument") return S.podeEscrever === true ? "outro" : "permissao";
+  if (c === "resource_exhausted" || c === "quota_exceeded") return "limite";
+  if (c === "revoked" || c === "not_granted" || c === "capability_disabled") return "revogado";
+  if (c === "unavailable") return "rede";
+  if (c === "not_found") return "sumiu";
+  return "outro";
+}
+const emLeitura = () => S.revogado || (S.modo === "nuvem" && (S.podeEscrever === false || !!S.leituraMotivo));
+function tratarErroEscrita(e) {
+  const k = classe(e);
+  if (k === "permissao") S.leituraMotivo = "permissao";
+  if (k === "revogado") S.revogado = true;
+  if (k === "limite") S.limite = true;
+  if (k !== "sumiu" && k !== "outro" && k !== "rede") console.warn("Sobra: escrita recusada", e && e.code);
+  agendarRender();
+  return k;
+}
+function erroFundo(e, msg) { const k = tratarErroEscrita(e); toast(msg || MSG_ERRO[k]); }
+
+// Assinaturas (uma por consulta; o callback só aplica dados e agenda o render)
+let dbPronto;
+const dbP = new Promise(r => { dbPronto = r; });
+const subs = Object.create(null);
+const CHAVES = ["config", "categorias", "recorrentes", "parcelamentos", "mes"];
+
+function lerDocs(snap, tipo, M) {
+  const itens = [], lista = [];
+  for (const d of (snap && snap.docs) || []) {
+    let raw = null;
+    try { raw = d.data(); } catch (e) { raw = null; }
+    const s = C.sanear(tipo, d.id, raw, M);
+    if (!s) { console.warn("Sobra: documento ignorado", tipo, d.id); continue; }
+    cru.set(s, raw);
+    itens.push(s);
+    lista.push({ id: d.id, ...clonar(raw) });
+  }
+  return { itens, lista };
+}
+function conectar(db, modo) {
+  S.db = db;
+  S.modo = modo;
+  dbPronto(db);
+  assinar("config", "config", snap => {
+    const d = ((snap && snap.docs) || []).find(x => x.id === "geral");
+    const raw = d ? d.data() : null;
+    S.configExiste = !!d;
+    S.config = C.sanear("config", "geral", raw || {}) || C.sanear("config", "geral", {});
+    brutos.config = raw ? clonar(raw) : null;
+  });
+  assinar("categorias", "categorias", snap => {
+    const r = lerDocs(snap, "categoria");
+    S.catsDocs = r.itens;
+    S.cats = C.categoriasEfetivas(r.itens);
+    brutos.categorias = r.lista;
+  });
+  assinar("recorrentes", "recorrentes", snap => {
+    const r = lerDocs(snap, "recorrente");
+    S.recorrentes = r.itens;
+    brutos.recorrentes = r.lista;
+    verificarFolhaSumida();
+  });
+  assinar("parcelamentos", "parcelamentos", snap => {
+    const r = lerDocs(snap, "parcelamento");
+    S.parcelamentos = r.itens;
+    brutos.parcelamentos = r.lista;
+    verificarFolhaSumida();
+  });
+  assinarMes(S.mesExibido);
+  agendarRender();
+}
+function assinarMes(M) {
+  assinar("mes", `meses/${M}/lancamentos`, snap => {
+    S.meses.set(M, lerDocs(snap, "lancamento", M).itens);
+    verificarFolhaSumida();
+  });
+}
+function assinar(chave, path, aplicar) {
+  const ant = subs[chave];
+  if (ant) {
+    ant.morta = true;
+    clearTimeout(ant.timer);
+    try { if (ant.unsub) ant.unsub(); } catch (e) { /* já encerrada */ }
+  }
+  const sub = { path, aplicar, recebeu: false, definitivo: false, atrasada: false, erro: null, unsub: null, timer: 0, morta: false };
+  subs[chave] = sub;
+  sub.timer = setTimeout(() => {
+    if (!sub.morta && !sub.definitivo) { sub.atrasada = true; agendarRender(); }
+  }, PRAZO_CONEXAO);
+  try {
+    const u = S.db.collection(path).onSnapshot(snap => {
+      if (sub.morta) return;
+      try { aplicar(snap); } catch (e) { console.error("Sobra: snapshot inválido", e); }
+      sub.recebeu = true;
+      sub.erro = null;
+      if (!(snap && snap.metadata && snap.metadata.fromCache)) {
+        sub.definitivo = true;
+        sub.atrasada = false;
+        clearTimeout(sub.timer);
+      }
+      checarPronto();
+      agendarRender();
+    }, err => {
+      if (sub.morta) return;
+      sub.erro = err || { code: "unknown" };
+      const k = classe(sub.erro);
+      if (k === "revogado") S.revogado = true;
+      if (k === "limite") S.limite = true;
+      if (k === "permissao") { S.leituraMotivo = "permissao"; console.warn("Sobra: leitura recusada", path, sub.erro.code); }
+      checarPronto();
+      agendarRender();
+    });
+    sub.unsub = typeof u === "function" ? u : null;
+  } catch (e) {
+    sub.erro = e;
+    checarPronto();
+    agendarRender();
+  }
+}
+function checarPronto() {
+  if (S.pronto || !CHAVES.every(k => subs[k] && subs[k].recebeu)) return;
+  S.pronto = true;
+  setTimeout(carregarMesAnterior, 0);
+  // Site, 1º acesso neste aparelho: pergunta quem está usando (com os nomes já lidos do banco)
+  if (identidade.casal && !S.meuId) setTimeout(() => { if (!S.meuId && !DIALOGO && !FOLHA) perguntarPessoa(); }, 0);
+}
+function conexao() {
+  const l = CHAVES.map(k => subs[k]).filter(Boolean);
+  if (l.some(s => s.erro && !["limite", "revogado", "permissao"].includes(classe(s.erro)))) return "erro";
+  if (S.bootLento || l.some(s => s.atrasada && !s.definitivo)) return "lenta";
+  if (l.some(s => !s.definitivo)) return "cache";
+  return "ok";
+}
+function religar() {
+  if (!S.db || S.revogado) return;
+  // Site: depois de publicar as regras, "Tentar de novo" sai do modo leitura; se ainda faltar permissão, volta a ele
+  if (S.fb && S.leituraMotivo === "permissao") S.leituraMotivo = null;
+  for (const k of CHAVES) { const s = subs[k]; if (s && s.erro) assinar(k, s.path, s.aplicar); }
+  agendarRender();
+}
+const erroLeitura = () => CHAVES.some(k => subs[k] && subs[k].erro && classe(subs[k].erro) === "permissao");
+function trocarMes(M) {
+  if (!C.mesValido(M) || M === S.mesExibido) return;
+  S.mesExibido = M;
+  if (S.db) assinarMes(M);
+  render();
+}
+function carregarMesAnterior() {
+  const Mp = C.addMonths(S.mesAtual, -1), alvo = S.mesAtual;
+  S.anterior = null;
+  if (!S.db || !S.config.meses[Mp]) return;
+  lerMesPontual(Mp).p.then(lancs => {
+    if (!lancs || S.mesAtual !== alvo) return; // falhou: sem card
+    S.anterior = { M: Mp, lancs };
+    agendarRender();
+  });
+}
+// get() pontual de um mês não assinado, uma vez por mês, em cache de memória (card de fechamento e comparação da Análise)
+const pontuais = new Map();
+function lerMesPontual(M) {
+  let e = pontuais.get(M);
+  if (e) return e;
+  e = { lancs: null, p: null };
+  pontuais.set(M, e);
+  e.p = Promise.resolve().then(() => S.db.collection(`meses/${M}/lancamentos`).get()).then(snap => {
+    e.lancs = lerDocs(snap, "lancamento", M).itens;
+    agendarRender();
+    return e.lancs;
+  }, () => {
+    setTimeout(() => { if (pontuais.get(M) === e) pontuais.delete(M); }, 60000); // tenta de novo mais tarde, sem martelar
+    return null;
+  });
+  return e;
+}
+// Lançamentos de um mês já em memória (assinado antes, card de fechamento ou leitura pontual); nunca lê do banco
+function lancsCarregados(M) {
+  const e = pontuais.get(M);
+  return S.meses.get(M) || (S.anterior && S.anterior.M === M ? S.anterior.lancs : null) || (e ? e.lancs : null);
+}
+
+// Fila de escrita por documento (db do artifact e shim): uma op em voo; a próxima coalesce.
+// Firebase (db.escritaDireta): o SDK aplica cada escrita no cache local na hora, guarda na fila dele (IndexedDB) e
+// envia ao servidor na ordem das chamadas. Então despacha já, sem esperar a confirmação da anterior: segurar a 2ª
+// edição em memória até o servidor responder perdia essa edição se o app fosse fechado sem internet. A promessa
+// continua sendo a confirmação do servidor e serve só à UI ("Salvando… conexão lenta" / "Salvo").
+const filas = new Map();
+const okEscrita = v => { if (S.limite) { S.limite = false; agendarRender(); } return v; };
+function despachar(db, path, op) {
+  try {
+    const ref = db.doc(path);
+    return op.tipo === "delete" ? ref.delete() : ref[op.tipo](op.carimbo ? { ...op.dados, atualizadoEm: agoraISO() } : op.dados);
+  } catch (e) { return Promise.reject(e); }
+}
+function escrever(path, tipo, dados, carimbo = true) {
+  const op = { tipo, dados, carimbo };
+  // Sem retentativa aqui (o SDK já retenta): repetir uma escrita depois de outra mais nova inverteria a ordem.
+  // Se ainda houver fila deste doc (escrita feita antes do db ficar pronto), entra atrás dela para não passar à frente.
+  if (S.db && S.db.escritaDireta && !filas.has(path)) return despachar(S.db, path, op).then(okEscrita);
+  let f = filas.get(path);
+  if (!f) { f = { voo: false, pend: null }; filas.set(path, f); }
+  if (f.pend) { f.pend.op = coalescer(f.pend.op, op); return f.pend.promise; }
+  const pend = { op };
+  pend.promise = new Promise((res, rej) => { pend.res = res; pend.rej = rej; });
+  f.pend = pend;
+  if (!f.voo) proximaEscrita(path, f);
+  return pend.promise;
+}
+function coalescer(a, b) {
+  if (b.tipo !== "update") return b;
+  if (a.tipo === "delete") return a;
+  return { tipo: a.tipo, dados: C.deepMerge(a.dados, b.dados), carimbo: a.carimbo || b.carimbo };
+}
+function proximaEscrita(path, f) {
+  const p = f.pend;
+  if (!p) { f.voo = false; if (filas.get(path) === f) filas.delete(path); return; }
+  f.pend = null;
+  f.voo = true;
+  executar(path, p.op).then(v => p.res(okEscrita(v)), p.rej)
+    .then(() => proximaEscrita(path, f));
+}
+function executar(path, op) {
+  return dbP.then(db => {
+    const dados = op.tipo === "delete" ? null : op.carimbo ? { ...op.dados, atualizadoEm: agoraISO() } : op.dados;
+    const tentar = () => { const ref = db.doc(path); return op.tipo === "delete" ? ref.delete() : ref[op.tipo](dados); };
+    return Promise.resolve().then(tentar).catch(e => {
+      if (!e || e.code !== "unavailable" || db.escritaDireta) throw e;
+      return new Promise(r => setTimeout(r, 500 + Math.random() * 1000)).then(tentar);
+    }).catch(e => {
+      // O db real responde invalid_argument quando update() não acha o doc (apagado por outra pessoa):
+      // confere antes, para não confundir com falta de permissão e travar o app em modo leitura.
+      if (!e || e.code !== "invalid_argument" || op.tipo !== "update") throw e;
+      return db.doc(path).get().then(s => !!(s && s.exists), () => true).then(existe => {
+        throw existe ? e : { code: "not_found", message: "Documento não existe." };
+      });
+    });
+  });
+}
+function patchConfig(patch, tentativa = 0) {
+  const path = "config/geral";
+  if (S.configExiste || S.configPedido) {
+    return escrever(path, "update", patch).catch(e => {
+      if (!e || e.code !== "not_found" || tentativa) throw e;
+      S.configExiste = false;
+      S.configPedido = false;
+      return patchConfig(patch, 1);
+    });
+  }
+  S.configPedido = true;
+  // set() substitui o doc inteiro: só cria depois de conferir no servidor que ele não existe (senão apagaria meta e histórico).
+  return dbP.then(db => db.doc(path).get()).then(s => {
+    if (s && s.exists) { S.configExiste = true; return escrever(path, "update", patch); }
+    return escrever(path, "set", { schema: 1, metaEconomia: 0, metaHistorico: [], fechamentos: {}, meses: {}, ...patch });
+  }).catch(e => { S.configPedido = false; throw e; });
+}
+function indexarMes(M) {
+  if (S.config.meses[M] || S.indexando.has(M)) return;
+  S.indexando.add(M);
+  patchConfig({ meses: { [M]: true } }).catch(() => S.indexando.delete(M));
+}
+
+// Salvar de folha: espera até 4 s; depois fecha e segue em segundo plano sem perder o que foi digitado
+function enviar(o) {
+  S.pendentes.add(o.chave);
+  atualizarSalvar();
+  let fechou = false, solto = false;
+  const aberta = () => !!FOLHA && FOLHA.chave === o.chave;
+  const t = setTimeout(() => {
+    fechou = true;
+    if (aberta()) fecharFolha();
+    toast("Salvando… conexão lenta", { dur: DESFAZER_MS });
+    // Firebase: a escrita já está no cache e na fila do SDK; libera o item para outra edição sem esperar o servidor
+    if (S.db && S.db.escritaDireta) { solto = true; S.pendentes.delete(o.chave); atualizarSalvar(); }
+  }, PRAZO_SALVAR);
+  const soltar = () => { clearTimeout(t); if (!solto) S.pendentes.delete(o.chave); };
+  let p;
+  try { p = Promise.resolve(o.exec()); } catch (e) { p = Promise.reject(e); }
+  p.then(() => {
+    soltar();
+    if (!fechou && aberta()) fecharFolha();
+    o.ok();
+    atualizarSalvar();
+  }, e => {
+    soltar();
+    const k = tratarErroEscrita(e);
+    if (!fechou && aberta()) { o.naFolha(MSG_ERRO[k]); atualizarSalvar(); return; }
+    if (k === "permissao" || k === "revogado") { toast(MSG_ERRO[k]); return; }
+    falhaPersistente("Não foi possível salvar", () => enviar(o));
+    atualizarSalvar();
+  });
+}
+
+// Toasts: um slot; falhas de salvamento ficam guardadas até "Tentar de novo"
+const T = { atual: null, timer: 0, falhas: [], acao: null };
+function toast(msg, o = {}) {
+  clearTimeout(T.timer);
+  T.atual = { msg, rotulo: o.rotulo || "", acao: o.acao || null };
+  T.timer = setTimeout(() => { T.atual = null; pintarToast(); }, o.dur || (o.acao ? DESFAZER_MS : TOAST_MS));
+  pintarToast();
+}
+function falhaPersistente(msg, tentar) {
+  T.falhas.push({ msg, tentar });
+  clearTimeout(T.timer);
+  T.atual = null;
+  pintarToast();
+}
+function pintarToast() {
+  const el = $("#toast"), f = T.falhas[0];
+  const t = T.atual || (f && { msg: f.msg, rotulo: "Tentar de novo", acao: () => { T.falhas.splice(T.falhas.indexOf(f), 1); f.tentar(); } });
+  T.acao = t ? t.acao : null;
+  if (!t) { el.hidden = true; return; }
+  $("#toast-msg").textContent = t.msg;
+  $("#aviso-sr").textContent = t.msg;
+  const b = $("#toast-acao");
+  b.hidden = !t.rotulo;
+  b.textContent = t.rotulo;
+  el.hidden = false;
+}
+function acaoToast() {
+  const a = T.acao;
+  if (T.atual) { clearTimeout(T.timer); T.atual = null; }
+  pintarToast();
+  if (a) a();
+}
+function desfazivel(msg, desfazer) {
+  toast(msg, {
+    rotulo: "Desfazer",
+    acao: () => Promise.resolve().then(desfazer).then(() => toast("Desfeito"), e => { tratarErroEscrita(e); toast("Não foi possível desfazer."); }),
+  });
+}
+
+// Folhas e diálogos próprios (nascem ao abrir; o snapshot não os redesenha)
+let FOLHA = null, DIALOGO = null, ultimoGatilho = null;
+const FUNDO = () => [$("#topo"), $("#banner"), $("#main"), $("#nav"), $("#btn-add")];
+function gatilhoAtual() {
+  const g = ultimoGatilho && ultimoGatilho.isConnected ? ultimoGatilho : document.activeElement;
+  return g && g !== document.body ? { el: g, id: g.id, item: g.dataset ? g.dataset.item : null } : null;
+}
+function focarGatilho(g) {
+  if (!g) return;
+  const el = g.el.isConnected ? g.el : g.id ? document.getElementById(g.id) : g.item ? document.querySelector(`[data-item="${g.item}"]`) : null;
+  if (el && typeof el.focus === "function") el.focus();
+}
+function inerte(els, on) {
+  for (const el of els) if (el) { el.inert = on; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); }
+}
+function ajustarViewport() {
+  const vv = window.visualViewport;
+  for (const el of [FOLHA && FOLHA.el, DIALOGO && DIALOGO.el]) {
+    if (!el) continue;
+    el.style.top = vv ? vv.offsetTop + "px" : "";
+    el.style.height = vv ? vv.height + "px" : "";
+  }
+}
+function abrirFolha({ chave, item = null, lanc = null, titulo, corpo, rodape, aoSalvar, rotuloSalvar = "Salvar" }) {
+  fecharDialogo(false);
+  fecharFolha(false);
+  const gatilho = gatilhoAtual();
+  const el = document.createElement("div");
+  el.id = "folha";
+  el.className = "folha-fundo";
+  el.innerHTML = `<form class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo" novalidate>
+    <div class="folha-topo"><h2 id="folha-titulo">${esc(titulo)}</h2><button type="button" class="btn-icone" data-fechar aria-label="Fechar">${ICO.fechar}</button></div>
+    <div class="folha-corpo">${corpo}</div><div class="folha-rodape">${rodape}</div></form>`;
+  document.body.appendChild(el);
+  FOLHA = { chave, item, lanc, el, gatilho, rotuloSalvar };
+  $("form", el).addEventListener("submit", e => {
+    e.preventDefault();
+    if (S.pendentes.has(chave) || emLeitura()) return;
+    aoSalvar();
+  });
+  $("[data-fechar]", el).addEventListener("click", () => fecharFolha());
+  inerte(FUNDO(), true);
+  ajustarViewport();
+  pintarEstilos(el);
+  atualizarSalvar();
+  return el;
+}
+function fecharFolha(focar = true) {
+  if (!FOLHA) return;
+  const { el, gatilho } = FOLHA;
+  FOLHA = null;
+  fecharDialogo(false);
+  el.remove();
+  inerte(FUNDO(), false);
+  if (focar) focarGatilho(gatilho);
+}
+function atualizarSalvar() {
+  if (!FOLHA) return;
+  const b = $("#btn-salvar", FOLHA.el);
+  if (!b) return;
+  const pend = S.pendentes.has(FOLHA.chave);
+  b.disabled = pend || emLeitura();
+  b.textContent = pend ? "Salvando…" : FOLHA.rotuloSalvar;
+}
+function verificarFolhaSumida() {
+  if (!FOLHA || !FOLHA.item || S.pendentes.has(FOLHA.chave)) return;
+  const { tipo, id, M } = FOLHA.item;
+  const lista = tipo === "fixa" ? S.recorrentes : tipo === "parc" ? S.parcelamentos : M === S.mesExibido ? S.meses.get(M) : null;
+  if (!lista || lista.some(x => x.id === id)) return;
+  fecharFolha();
+  toast(MSG_ERRO.sumiu);
+}
+// fixo: Esc não fecha (escolha obrigatória, como "Quem está usando" no 1º acesso)
+function abrirDialogo({ titulo, texto = "", corpo = "", botoes, aoMontar, fixo = false }) {
+  fecharDialogo(false);
+  const gatilho = gatilhoAtual();
+  const el = document.createElement("div");
+  el.id = "dialogo";
+  el.className = "dialogo-fundo";
+  el.innerHTML = `<div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-t"${texto ? ' aria-describedby="dlg-x"' : ""}>
+    <h2 id="dlg-t">${esc(titulo)}</h2>${texto ? `<p id="dlg-x">${esc(texto)}</p>` : ""}${corpo}
+    <div class="dialogo-acoes">${botoes.map((b, i) => `<button type="button" class="${b.classe || "btn-sec"}" data-i="${i}">${esc(b.rotulo)}</button>`).join("")}</div></div>`;
+  document.body.appendChild(el);
+  DIALOGO = { el, gatilho, fixo };
+  inerte(FUNDO().concat(FOLHA ? [FOLHA.el] : []), true);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-i]");
+    if (!b) return;
+    const def = botoes[+b.dataset.i];
+    if (def.acao && def.acao(el) === false) return;
+    fecharDialogo(!def.acao);
+  });
+  pintarEstilos(el);
+  ajustarViewport();
+  if (aoMontar) aoMontar(el);
+  if (!el.contains(document.activeElement)) $$("[data-i]", el).pop().focus();
+  return el;
+}
+function fecharDialogo(focar = true) {
+  if (!DIALOGO) return;
+  const { el, gatilho } = DIALOGO;
+  DIALOGO = null;
+  el.remove();
+  if (FOLHA) inerte([FOLHA.el], false); else inerte(FUNDO(), false);
+  if (focar) focarGatilho(gatilho);
+}
+function pintarEstilos(raiz) {
+  const lim = v => Math.max(0, Math.min(100, +v || 0)) + "%";
+  for (const el of $$("[data-cor]", raiz)) if (COR_OK.test(el.dataset.cor)) el.style.setProperty("--c", el.dataset.cor);
+  for (const el of $$("[data-w]", raiz)) el.style.setProperty("--w", lim(el.dataset.w));
+  for (const el of $$("[data-x]", raiz)) el.style.setProperty("--x", lim(el.dataset.x));
+  for (const el of $$("[data-dias]", raiz)) el.style.setProperty("--passo", 100 / Math.max(1, +el.dataset.dias || 30) + "%");
+}
+
+const ICO = (() => {
+  const s = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  return { esq: s('<path d="M15 5l-7 7 7 7"/>'), dir: s('<path d="M9 5l7 7-7 7"/>'), fechar: s('<path d="M6 6l12 12M18 6L6 18"/>') };
+})();
+
+// Render: coalescido por frame; lê o estado e nunca escreve no banco
+let agendado = false;
+function agendarRender() {
+  if (agendado) return;
+  agendado = true;
+  const f = () => { agendado = false; render(); };
+  if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(f); else setTimeout(f, 16);
+}
+function render() {
+  if (S.erroTela) return;
+  try {
+    const foco = document.activeElement, main = $("#main");
+    const refFoco = foco && foco !== document.body && main.contains(foco) ? { id: foco.id, item: foco.dataset ? foco.dataset.item : null } : null;
+    const b = document.body;
+    b.dataset.estado = S.pronto ? "pronto" : "carregando";
+    if (S.modo) b.dataset.modo = S.modo;
+    if (emLeitura()) b.dataset.leitura = ""; else delete b.dataset.leitura;
+    renderTopo();
+    renderBanner();
+    $("#main").dataset.ativa = S.tela;
+    const painel = S.tela === "inicio" || S.tela === "extrato", analise = S.tela === "analise";
+    if (painel) renderInicio(); else $("#inicio-corpo").innerHTML = "";
+    if (analise) renderAnalise(); else $("#analise-corpo").innerHTML = "";
+    if (painel || analise) renderExtrato(); else $("#extrato-corpo").innerHTML = ""; // no desktop, o extrato fica ao lado da Análise
+    if (S.tela === "fixas") renderFixas(); else $("#fixas-corpo").innerHTML = "";
+    if (S.tela === "ajustes") renderAjustes();
+    if (FOLHA && FOLHA.lanc) { const p = $(".lancado", FOLHA.el); if (p) p.textContent = lancadoPor(FOLHA.lanc); }
+    renderNav();
+    // O elemento focado foi redesenhado (ex.: atalho do Dia a dia depois de salvar): devolve o foco ao equivalente
+    if (refFoco && !foco.isConnected && !FOLHA && !DIALOGO && (refFoco.id || refFoco.item)) {
+      const el = refFoco.id ? document.getElementById(refFoco.id) : document.querySelector(`[data-item="${refFoco.item}"]`);
+      if (el && main.contains(el)) el.focus({ preventScroll: true });
+    }
+    agendarNomes();
+  } catch (e) {
+    console.error("Sobra: erro ao desenhar a tela", e);
+    S.erroTela = true;
+    document.body.dataset.estado = "erro";
+    $("#erro-tela").hidden = false;
+  }
+}
+function renderTopo() {
+  const M = S.mesExibido;
+  $("#mes-rotulo").textContent = C.rotuloMes(M);
+  $("#mes-ant").disabled = M <= "2000-01";
+  $("#mes-prox").disabled = M >= "2099-12";
+  const v = $("#mes-voltar");
+  v.hidden = M === S.mesAtual;
+  v.textContent = "Voltar para " + C.nomeMes(S.mesAtual);
+  const leitura = emLeitura();
+  $("#btn-add").hidden = leitura;
+  $("#btn-lancar").hidden = leitura;
+}
+function bannerAtual() {
+  if (S.revogado) return { txt: MSG_ERRO.revogado };
+  if (S.limite) return { txt: MSG_ERRO.limite };
+  const c = conexao();
+  if (c === "erro") return { txt: "Sem conexão com os dados.", acao: "Tentar de novo" };
+  if (c === "lenta") return { txt: "Não foi possível conectar. Os dados podem estar desatualizados." };
+  if (emLeitura()) return { txt: MSG_ERRO.permissao, acao: erroLeitura() ? "Tentar de novo" : "" };
+  if (S.modo === "local") {
+    const noClaude = !!globalThis.claude && typeof globalThis.claude.use === "function";
+    return { txt: S.db && S.db.persistente === false ? "Modo local sem armazenamento: os dados somem ao fechar a página."
+      : noClaude ? "Modo local: dados só neste aparelho. Entre no Claude para sincronizar." : "Configuração pendente: dados só neste aparelho." };
+  }
+  return null;
+}
+function renderBanner() {
+  const b = bannerAtual();
+  $("#banner").hidden = !b;
+  if (!b) return;
+  $("#banner-txt").textContent = b.txt;
+  const a = $("#banner-acao");
+  a.hidden = !b.acao;
+  a.textContent = b.acao || "";
+}
+function renderNav() {
+  for (const b of $$("[data-tela]", $("#nav"))) b.dataset.tela === S.tela ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  for (const b of $$("[data-tela]", $(".abas-topo"))) {
+    const on = b.dataset.tela === S.tela || (b.dataset.tela === "inicio" && S.tela === "extrato");
+    on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  }
+}
+function irPara(t) {
+  if (!TELAS.includes(t)) return;
+  if (S.tela === "ajustes" && t !== "ajustes") metaSujo = false;
+  S.tela = t;
+  const se = document.scrollingElement;
+  if (se) se.scrollTop = 0;
+  render();
+}
+
+// Derivados
+const dadosMes = lancs => ({ recorrentes: S.recorrentes, parcelamentos: S.parcelamentos, lancamentos: lancs || [], config: S.config });
+const resumo = (M, lancs) => C.resumoMes(M, dadosMes(lancs), S.hoje);
+const catsAtivas = tipo => S.cats.filter(c => c.tipo === tipo && !c.arquivada);
+const catDe = (id, tipo) => S.cats.find(c => c.id === id) || S.cats.find(c => c.id === (tipo === "receita" ? "outros_receita" : "outros"));
+const catValida = (id, tipo) => S.cats.some(c => c.id === id && c.tipo === tipo);
+const todosLancs = () => [].concat(...S.meses.values());
+const nomeForma = f => C.FORMAS[f] || "";
+const maiuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
+const foraDoMes = M => (M !== S.mesExibido ? ` em ${C.mesCurto(M)}` : "");
+const fmtSinal = v => (v < 0 ? "−" + C.fmt(-v) : C.fmt(v)); // na tela, sinal de menos de verdade (o CSV mantém o hífen)
+const pctTxt = (p, v) => (p === 0 && v > 0 ? "<1%" : `${p}%`);
+const secao = (titulo, corpo, attrs = "") => `<section class="secao"${attrs}><h3>${titulo}</h3>${corpo}</section>`;
+const nomeDe = id => identidade.nomeDe(id);
+const nomeCSV = id => identidade.nomeCSV(id);
+
+let nomesAgendado = false, pedindoNomes = false;
+function agendarNomes() {
+  if (nomesAgendado || pedindoNomes || !S.user) return;
+  nomesAgendado = true;
+  setTimeout(() => { nomesAgendado = false; pedirNomes(); }, 0);
+}
+function pedirNomes() {
+  if (!S.user || typeof S.user.profiles !== "function" || pedindoNomes) return;
+  const ids = new Set(S.meuId ? [S.meuId] : []);
+  for (const x of [].concat(S.recorrentes, S.parcelamentos, todosLancs())) if (x.criadoPor) ids.add(x.criadoPor);
+  const faltam = [...ids].filter(id => !(id in S.nomes)).slice(0, 50);
+  if (!faltam.length) return;
+  pedindoNomes = true;
+  Promise.resolve().then(() => S.user.profiles(faltam)).then(r => {
+    for (const id of faltam) { const p = r && r[id]; S.nomes[id] = C.primeiroNome(p && p.name); }
+  }, () => { for (const id of faltam) S.nomes[id] = ""; }).then(() => { pedindoNomes = false; agendarRender(); });
+}
+
+// Início
+let tween = 0;
+const heroEstado = { valor: null, mes: null };
+function movimentoOk() {
+  try { return typeof window.matchMedia === "function" && typeof window.requestAnimationFrame === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  catch (e) { return false; }
+}
+function pintarHero(valor, alerta, M) {
+  const el = $("#disponivel");
+  const escreverValor = v => { const t = C.fmt(v); el.textContent = t; el.classList.toggle("longo", t.length > 12); };
+  if (valor == null) {
+    if (tween) { cancelAnimationFrame(tween); tween = 0; }
+    el.textContent = "Carregando…";
+    el.className = "carregando";
+    el.removeAttribute("aria-busy");
+    heroEstado.valor = heroEstado.mes = null;
+    return;
+  }
+  el.classList.remove("carregando");
+  el.classList.toggle("alerta", !!alerta);
+  if (tween && heroEstado.valor === valor && heroEstado.mes === M) return;
+  const de = heroEstado.valor, animar = heroEstado.mes === M && de != null && de !== valor && movimentoOk();
+  if (tween) { cancelAnimationFrame(tween); tween = 0; }
+  heroEstado.valor = valor;
+  heroEstado.mes = M;
+  if (!animar) { escreverValor(valor); el.removeAttribute("aria-busy"); return; }
+  el.setAttribute("aria-busy", "true");
+  const t0 = performance.now();
+  const passo = t => {
+    const k = Math.min(1, (t - t0) / 400), e = 1 - Math.pow(1 - k, 3);
+    escreverValor(Math.round(de + (valor - de) * e));
+    if (k < 1) tween = requestAnimationFrame(passo);
+    else { tween = 0; el.removeAttribute("aria-busy"); }
+  };
+  tween = requestAnimationFrame(passo);
+}
+function renderInicio() {
+  const M = S.mesExibido, lancs = S.meses.get(M), nome = C.nomeMes(M);
+  const corpo = $("#inicio-corpo");
+  if (!S.pronto || !lancs) {
+    $("#disponivel-rotulo").textContent = "Disponível em " + nome;
+    pintarHero(null);
+    $("#sync").textContent = "";
+    corpo.innerHTML = "";
+    return;
+  }
+  const res = resumo(M, lancs), d = res.disponivel;
+  let rotulo = `Disponível em ${nome}`, valor = d, alerta = false;
+  if (res.fase === "passado") { rotulo = d < 0 ? `Faltou em ${nome}` : `Sobrou em ${nome}`; valor = Math.abs(d); alerta = d < 0; }
+  else if (res.fase === "futuro") { rotulo = `Previsão para ${nome}`; alerta = d < 0; }
+  else if (d < 0) { rotulo = `Passou do orçamento de ${nome}`; valor = -d; alerta = true; }
+  $("#disponivel-rotulo").textContent = rotulo;
+  pintarHero(valor, alerta, M);
+  $("#sync").textContent = conexao() === "cache" ? "Atualizando…" : "";
+  const partes = [];
+  if (res.fase === "atual") {
+    partes.push(reguaHtml(res, M));
+    if (res.receitas || res.fixas || res.parcelas || res.variaveis || res.meta) partes.push(blocosHtml(res));
+    partes.push(diaADiaHtml(M, lancs), cardHtml(), guiaHtml(), proximasHtml());
+  } else partes.push(diaADiaHtml(M, lancs));
+  partes.push(resumoHtml(res), creditoHtml(res, nome), categoriasHtml(res));
+  corpo.innerHTML = partes.join("");
+  pintarEstilos(corpo);
+}
+function reguaHtml(res, M) {
+  if (!res.ritmo) return `<p class="regua-aviso">${res.receitas > 0 ? "Sem margem: fixas e parcelas já consomem a renda" : "Nenhuma receita neste mês ainda."}</p>`;
+  const r = res.ritmo, dm = C.diasNoMes(M), dia = +S.hoje.slice(8, 10);
+  const uso = Math.min(100, (100 * res.variaveis) / res.livre), hoje = (100 * dia) / dm;
+  return `<div class="regua${r.alerta ? " alerta" : ""}">
+    <div class="regua-trilho" data-dias="${dm}" aria-hidden="true"><i class="regua-uso" data-w="${uso.toFixed(2)}"></i><i class="regua-hoje" data-x="${hoje.toFixed(2)}"></i></div>
+    <div class="regua-leg"><span>Usado ${r.usadoPct}% do orçamento</span><span>Hoje, ${r.decorridoPct}% do mês</span></div>
+    <p class="regua-status">${r.alerta ? "Acima do ritmo" : "No ritmo"}</p></div>`;
+}
+function blocosHtml(res) {
+  const linha = (rot, leg, dir) => `<div class="linha-num"><div><p>${rot}</p>${leg ? `<p class="leg">${leg}</p>` : ""}</div>${dir}</div>`;
+  const semSaldo = `<p class="msg" id="hoje">Sem saldo para hoje</p>`;
+  if (res.diasRestantes === 1) {
+    const sobra = res.disponivel > 0;
+    return `<div class="blocos">${linha("Dá pra gastar hoje", sobra ? "Último dia do mês: o disponível acima vale para hoje." : "Último dia do mês", sobra ? "" : semSaldo)}</div>`;
+  }
+  const hoje = res.semSaldoHoje ? semSaldo
+    : res.hojeDisp < 0 ? `<p class="msg" id="hoje">Passou ${C.fmt(-res.hojeDisp)} do ritmo de hoje</p>`
+    : `<p class="v32" id="hoje">${C.fmt(res.hojeDisp)}</p>`;
+  return `<div class="blocos">${linha("Por dia até o fim do mês", `${res.diasRestantes} dias, contando hoje`, `<p class="v32" id="por-dia">${C.fmt(res.porDia)}</p>`)}${linha("Dá pra gastar hoje", "", hoje)}</div>`;
+}
+function calcCard() {
+  if (S.mesExibido !== S.mesAtual || emLeitura()) return null;
+  const Mp = C.addMonths(S.mesAtual, -1);
+  if (S.tratados.has(Mp)) return null;
+  const lp = S.meses.get(Mp) || (S.anterior && S.anterior.M === Mp ? S.anterior.lancs : null);
+  if (!lp) return null;
+  const ids = new Set((S.meses.get(S.mesAtual) || []).map(l => l.id));
+  return C.cardFechamento(Mp, resumo(Mp, lp), lp.length > 0, S.config, ids);
+}
+function cardHtml() {
+  const c = calcCard();
+  if (!c) return "";
+  const Mp = c.id.slice(6), sobra = c.tipo === "receita";
+  return `<section class="card" aria-label="Fechamento de ${esc(C.nomeMes(Mp))}"><p>${maiuscula(C.nomeMes(Mp))} terminou com ${sobra ? "sobra" : "falta"} de <span class="nw">${C.fmt(c.valor)}.</span></p>
+    <div class="acoes"><button type="button" class="btn-prim" data-acao="fech-lancar">${sobra ? "Lançar como receita" : "Lançar como despesa"}</button><button type="button" class="btn-sec" data-acao="fech-ignorar">Ignorar</button></div></section>`;
+}
+function guiaHtml() {
+  if (emLeitura() || S.onb.oculto) return "";
+  const passos = [
+    [S.recorrentes.some(r => r.tipo === "receita"), "Renda fixa", "Salário, aulas e outras entradas de todo mês", "guia-renda"],
+    [S.recorrentes.some(r => r.tipo === "despesa"), "Contas fixas", "Aluguel, luz, internet…", "guia-conta"],
+    [S.parcelamentos.length > 0 || !!S.onb.parcelas, "Parcelas em andamento", "Compras parceladas que ainda estão sendo pagas", "guia-parc", "guia-parc-nao", "Não tenho"],
+    [S.config.metaEconomia > 0 || !!S.onb.meta, "Meta de economia (opcional)", "Quanto guardar por mês", "guia-meta", "guia-meta-pular", "Pular"],
+  ];
+  if (passos.every(p => p[0])) return "";
+  const li = ([feito, titulo, desc, acao, acao2, rot2]) => `<li class="${feito ? "feito" : ""}"><div class="guia-txt"><p>${titulo}</p><p class="leg">${desc}</p></div>${feito ? `<span class="leg">Feito</span>` : `<div class="acoes"><button type="button" class="btn-sec" data-acao="${acao}">Adicionar</button>${acao2 ? `<button type="button" class="btn-link" data-acao="${acao2}">${rot2}</button>` : ""}</div>`}</li>`;
+  return `<section class="guia" aria-labelledby="guia-t"><h3 id="guia-t">Vamos montar o mês de vocês</h3><ol>${passos.map(li).join("")}</ol>
+    <button type="button" class="btn-link" data-acao="guia-esconder">Esconder guia</button></section>`;
+}
+function proximasHtml() {
+  if (!C.itensFixas(S.recorrentes, S.mesAtual).some(i => i.tipo === "despesa")) return "";
+  const lista = C.proximasContas(S.recorrentes, S.hoje), leitura = emLeitura();
+  const corpo = lista.length
+    ? `<ul class="lista">${lista.slice(0, 5).map(i => `<li><label class="check"><input type="checkbox" data-pago="${esc(i.id)}" aria-label="Marcar ${esc(i.desc)} como paga"${leitura ? " disabled" : ""}></label>
+        <span class="item-txt"><span class="item-t">${esc(i.desc)}</span><span class="leg${i.vencida ? " alerta" : ""}">${i.rotulo}</span></span><span class="valor">${C.fmt(i.valor)}</span></li>`).join("")}</ul>`
+    : `<p class="leg">Todas as contas de ${C.nomeMes(S.mesAtual)} estão pagas.</p>`;
+  return secao("Próximas contas", corpo + `<button type="button" class="btn-link" data-tela="fixas">Ver todas</button>`, ' id="proximas"');
+}
+function resumoHtml(res) {
+  const l = (rot, v) => `<li><span>${rot}</span><span class="valor">${fmtSinal(v)}</span></li>`;
+  return secao("Resumo do mês", `<ul class="resumo">${l("Receitas", res.receitas)}${l("Contas fixas", -res.fixas)}${l("Parcelas", -res.parcelas)}${res.meta ? l("Meta de economia", -res.meta) : ""}${l("Gastos do mês", -res.variaveis)}</ul>`);
+}
+const creditoHtml = (res, nome) => (res.credito > 0
+  ? `<section class="secao credito"><div><h3>${res.fase === "atual" ? "No crédito este mês" : `No crédito em ${nome}`}</h3>${res.fase === "passado" ? "" : `<p class="leg">Para antecipar a fatura</p>`}</div><p class="v32">${C.fmt(res.credito)}</p></section>` : "");
+function categoriasHtml(res) {
+  if (!res.porCategoria.length) return "";
+  const soma = new Map();
+  for (const x of res.porCategoria) {
+    const c = catDe(x.cat, "despesa"), s = soma.get(c.id) || { c, valor: 0 };
+    s.valor += x.valor;
+    soma.set(c.id, s);
+  }
+  // Prévia: as 3 maiores; o ranking completo fica na Análise
+  const itens = [...soma.values()].sort((a, b) => b.valor - a.valor).slice(0, 3).map(({ c, valor }) => `<li>
+    <div class="cat-topo"><span class="item-t">${esc(c.nome)}</span><span class="valor">${esc(pctTxt(C.pct(valor, res.variaveis), valor))} · ${C.fmt(valor)}</span></div>
+    <span class="barra" aria-hidden="true"><i data-cor="${esc(c.cor)}" data-w="${((100 * valor) / res.variaveis).toFixed(2)}"></i></span></li>`);
+  return secao("Gastos por categoria", `<ul class="cats">${itens.join("")}</ul><button type="button" class="btn-link" data-tela="analise">Ver análise</button>`);
+}
+
+// Dia a dia (Início): atalhos e "Repetir" só no mês atual; nos outros, só o total
+let repetir = [];
+function diaADiaHtml(M, lancs) {
+  repetir = [];
+  const ativas = catsAtivas("despesa").filter(c => c.grupo === "dia"), r = C.resumoDiaADia(lancs, S.cats, M, S.hoje);
+  if (!ativas.length && !r.total) return "";
+  const abre = `<section class="secao dd" aria-labelledby="dd-t"><h3 id="dd-t">Dia a dia</h3>`;
+  if (M !== S.mesAtual) return `${abre}<p class="dd-linha">${r.total ? `No mês <span class="dd-num">${C.fmt(r.total)}</span>` : `Nada lançado no dia a dia em ${C.nomeMes(M)}.`}</p></section>`;
+  const hoje = C.resumoDiaADia(lancs.filter(l => l.data === S.hoje), S.cats, M, S.hoje).total, num = v => `<span class="dd-num">${C.fmt(v)}</span>`;
+  const linha = !r.total ? `<p class="dd-linha">Anote os gastinhos do dia: pão, café, bala. Somados, eles pesam.</p>`
+    : `<p class="dd-linha" id="dia-hoje">${!hoje ? `Hoje nada ainda · no mês ${num(r.total)}` : hoje === r.total ? `Hoje ${num(hoje)} · é o total do mês até agora` : `Hoje ${num(hoje)} · no mês ${num(r.total)}`}</p>`;
+  const dis = emLeitura() ? " disabled" : "";
+  const atalhos = C.rankCategorias(lancs, "despesa", ativas).map(c => `<button type="button" class="chip" id="dd-at-${esc(c.id)}" data-acao="dia-atalho" data-cat-id="${esc(c.id)}"${dis}><i class="cor" data-cor="${esc(c.cor)}"></i>${esc(c.nome)}</button>`).join("");
+  repetir = C.frequentesDiaADia(lancs.concat(lancsCarregados(C.addMonths(M, -1)) || []), ativas, 4);
+  const rep = repetir.length ? `<p class="dd-sub" id="dd-rep">Repetir</p><div class="chips" role="group" aria-labelledby="dd-rep">${repetir.map((x, i) => `<button type="button" class="chip chip-rep" id="dd-rep-${i}" data-acao="dia-repetir" data-rep="${i}"${dis}><span class="item-t">${esc(x.desc)}</span><span class="valor">${C.fmt(x.ultimoValor)}</span></button>`).join("")}</div>` : "";
+  return `${abre}${linha}${atalhos ? `<div class="chips" role="group" aria-label="Lançar gasto do dia a dia">${atalhos}</div>` : ""}${rep}</section>`;
+}
+
+// Análise: onde mais gastam
+const largo = () => { try { return typeof window.matchMedia === "function" && window.matchMedia("(min-width:960px)").matches; } catch (e) { return false; } };
+// Mês anterior da comparação: reaproveita o que já está em memória; senão, 1 get() pontual por mês
+const anteriorDe = M => lancsCarregados(M) || (S.db ? lerMesPontual(M).lancs : null);
+const varHtml = r => (r.novo ? `<span class="var">novo</span>` : r.delta === 0 ? `<span class="var">igual</span>`
+  : r.delta > 0 ? `<span class="var mais">+${C.fmt(r.delta)}</span>` : `<span class="var menos">${fmtSinal(r.delta)}</span>`);
+function renderAnalise() {
+  const M = S.mesExibido, lancs = S.meses.get(M), nome = C.nomeMes(M), f = S.filtroAnalise, corpo = $("#analise-corpo"), sub = $("#analise-sub");
+  const fase = M < S.mesAtual ? "passado" : M > S.mesAtual ? "futuro" : "atual", atual = fase === "atual";
+  $("#analise-t").textContent = atual ? `Onde vocês estão gastando em ${nome}` : fase === "passado" ? `Onde vocês mais gastaram em ${nome}` : `O que já está previsto para ${nome}`;
+  for (const b of $$("[data-fan]")) b.setAttribute("aria-pressed", String(b.dataset.fan === f));
+  sub.textContent = "";
+  if (!S.pronto || !lancs) { corpo.innerHTML = `<p class="leg vazio">Carregando…</p>`; return; }
+  if (fase === "futuro" && f !== "tudo") { corpo.innerHTML = `<p class="leg vazio">Os gastos aparecem aqui conforme forem lançados.</p>`; return; }
+  const dia = new Set(S.cats.filter(c => c.tipo === "despesa" && c.grupo === "dia").map(c => c.id));
+  // Mesmo recorte nos dois períodos; "Tudo" soma fixas e parcelas com o valor de cada mês. Categoria sem cadastro vira "Outros", como no Início.
+  const conjunto = (ls, Mx) => {
+    const d = ls.filter(l => l.tipo === "despesa");
+    const base = f === "dia" ? d.filter(l => dia.has(l.cat)) : f === "tudo" ? d.concat(C.itensFixas(S.recorrentes, Mx).filter(i => i.tipo === "despesa"), C.itensParcelas(S.parcelamentos, Mx)) : d;
+    return base.map(l => ({ ...l, cat: catDe(l.cat, "despesa").id }));
+  };
+  const itens = conjunto(lancs, M);
+  if (!itens.length) { corpo.innerHTML = `<p class="leg vazio">Sem gastos${f === "dia" ? " do dia a dia" : ""} em ${nome}${atual ? " ainda" : ""}.</p>`; return; }
+  let comp = null;
+  if (fase === "passado" || atual) {
+    const Ma = C.addMonths(M, -1), la = anteriorDe(Ma);
+    if (la) {
+      const dm = C.diasNoMes(Ma), d = +S.hoje.slice(8, 10), lim = Math.min(d, dm), corta = atual && lim < dm, abrev = C.mesCurto(Ma).split("/")[0];
+      comp = { itens: conjunto(corta ? C.corteMesmoDia(la, Ma, d) : la, Ma), rotulo: !corta ? `vs ${C.nomeMes(Ma)}` : lim === 1 ? `vs 1º ${abrev}` : `vs 1–${lim} ${abrev}` };
+    }
+  }
+  const rk = C.rankingCategorias(itens, comp ? comp.itens : null), total = rk.reduce((s, r) => s + r.total, 0);
+  const temComp = rk.some(r => r.novo || r.delta !== null); // período anterior vazio ou ilegível: sem coluna, sem erro
+  sub.textContent = `${C.fmt(total)} em ${itens.length} ${itens.length === 1 ? "gasto" : "gastos"}`;
+  const linhas = rk.map(r => {
+    const c = catDe(r.cat, "despesa");
+    return `<li><button type="button" class="rk" data-acao="an-cat" data-cat-id="${esc(c.id)}">
+      <span class="cat-topo"><span class="item-t">${esc(c.nome)}</span><span class="valor">${C.fmt(r.total)}</span></span>
+      <span class="barra" aria-hidden="true"><i data-cor="${esc(c.cor)}" data-w="${((100 * r.total) / total).toFixed(2)}"></i></span>
+      <span class="rk-leg"><span>${esc(pctTxt(r.pct, r.total))} · ${r.n} ${r.n === 1 ? "gasto" : "gastos"}</span>${temComp ? varHtml(r) : ""}</span></button></li>`;
+  }).join("");
+  const h = [`<section class="secao" aria-labelledby="rk-t"><div class="secao-topo"><h3 id="rk-t">Por categoria</h3>${temComp ? `<span class="leg">${esc(comp.rotulo)}</span>` : ""}</div><ul class="ranking">${linhas}</ul></section>`];
+  if (fase !== "futuro") h.push(destaqueDiaHtml(C.resumoDiaADia(lancs, S.cats, M, S.hoje), total, nome, atual));
+  // Compras que se repetem (decisão do orquestrador): 5 itens com n ≥ 2 de maior total, no filtro atual.
+  // Nunca esconde um item por coincidir com o total da categoria: aqui a repetição mostra frequência.
+  // No mês futuro não há compras, só previsão: a seção (e a dica) não aparecem.
+  if (fase !== "futuro") {
+    const rep = C.agruparItens(itens).filter(i => i.n >= 2).slice(0, 5);
+    h.push(secao("Compras que se repetem", rep.length
+      ? `<ul class="resumo">${rep.map(i => `<li><span class="pesa-d"><span class="item-t">${esc(i.desc)}</span><span class="pesa-n"> · ${i.n}×</span></span><span class="valor">${C.fmt(i.total)}</span></li>`).join("")}</ul>`
+      : `<p class="leg">Use sempre a mesma descrição (ex.: Pão) para ver o que você compra com frequência.</p>`, ' id="repetidas"'));
+  }
+  corpo.innerHTML = h.join("");
+  pintarEstilos(corpo);
+}
+function destaqueDiaHtml(rd, totalTela, nome, atual) {
+  const abre = `<section class="card destaque" aria-labelledby="dd-an-t"><h3 id="dd-an-t">Dia a dia</h3>`;
+  if (!rd.total) return `${abre}<p class="leg">Nenhum gasto do dia a dia em ${nome}${atual ? " ainda" : ""}.</p></section>`;
+  // Total igual ao da linha do título (filtro "Dia a dia" ou mês só com gastos do dia a dia): não repete o número (§7)
+  const topo = rd.total === totalTela ? "" : `<p class="v32">${C.fmt(rd.total)}</p><p class="leg">${rd.n} ${rd.n === 1 ? "compra" : "compras"}</p>`;
+  const li = (rot, v) => `<li><span>${rot}</span><span class="valor">${v}</span></li>`;
+  return `${abre}${topo}<ul class="resumo">${li("Média por dia", C.fmt(rd.mediaDia))}${li("Dos gastos do mês", esc(pctTxt(rd.pctDoMes, rd.total)))}</ul>`
+    + `${rd.projecao != null ? `<p class="dd-proj">No ritmo atual, fecha o mês em <span class="nw">~${C.fmt(rd.projecao)}</span></p>` : ""}</section>`;
+}
+function analiseParaExtrato(cat) {
+  S.filtros = { texto: "", tipo: "todos", cat, quem: "" };
+  $("#busca").value = "";
+  if (largo()) renderExtrato(); // desktop: o extrato já está ao lado da Análise
+  else irPara("extrato");
+}
+
+// Extrato
+function linhaItem(ref, cor, titulo, sub, valor, receita, leitura) {
+  const v = valor == null ? "" : `<span class="valor">${receita ? "+" : ""}${C.fmt(valor)}</span>`;
+  const dentro = `<i class="cor" data-cor="${esc(cor)}"></i><span class="item-txt"><span class="item-t">${esc(titulo)}</span>${sub ? `<span class="leg">${esc(sub)}</span>` : ""}</span>${v}`;
+  return leitura ? `<div class="item">${dentro}</div>` : `<button type="button" class="item" data-item="${esc(ref)}">${dentro}</button>`;
+}
+function checkPago(i, leitura) {
+  const rot = i.tipo === "receita" ? "Recebido" : "Pago";
+  return `<label class="check"><input type="checkbox" data-pago="${esc(i.id)}"${i.pago ? " checked" : ""}${leitura ? " disabled" : ""} aria-label="${rot}: ${esc(i.desc)}"><span>${rot}</span></label>`;
+}
+let assinCat = "", assinQuem = "";
+function renderFiltros() {
+  const f = S.filtros;
+  for (const b of $$("[data-ftipo]")) b.setAttribute("aria-pressed", String(b.dataset.ftipo === f.tipo));
+  const busca = $("#busca");
+  if (document.activeElement !== busca && busca.value !== f.texto) busca.value = f.texto;
+  const grupo = (tipo, rot) => `<optgroup label="${rot}">${S.cats.filter(c => c.tipo === tipo && (!c.arquivada || c.id === f.cat)).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join("")}</optgroup>`;
+  const html = `<option value="">Todas as categorias</option>${grupo("despesa", "Gastos")}${grupo("receita", "Receitas")}`;
+  const sel = $("#filtro-cat");
+  if (html !== assinCat) { sel.innerHTML = html; assinCat = html; }
+  sel.value = f.cat;
+  const caixa = $("#filtro-quem");
+  let ops;
+  if (identidade.casal) {
+    const P = identidade.pessoas();
+    ops = [["", "Todos"], ["p1", P.p1], ["p2", P.p2]];
+  } else {
+    if (!S.user || !S.meuId) { caixa.hidden = true; return; }
+    const outros = new Set();
+    for (const x of [].concat(S.meses.get(S.mesExibido) || [], S.recorrentes, S.parcelamentos)) if (x.criadoPor && x.criadoPor !== S.meuId) outros.add(x.criadoPor);
+    if (f.quem && f.quem !== "eu") outros.add(f.quem);
+    ops = [["", "Todos"], ["eu", "Você"], ...[...outros].map(id => [id, nomeDe(id)])];
+  }
+  caixa.hidden = false;
+  const quem = ops.map(([v, t]) => `<button type="button" data-fquem="${esc(v)}" aria-pressed="${f.quem === v}">${esc(t)}</button>`).join("");
+  if (quem !== assinQuem) { $("#quem-ops").innerHTML = quem; assinQuem = quem; }
+}
+function renderExtrato() {
+  const M = S.mesExibido, lancs = S.meses.get(M), corpo = $("#extrato-corpo");
+  renderFiltros();
+  if (!S.pronto || !lancs) { corpo.innerHTML = `<p class="leg vazio">Carregando…</p>`; return; }
+  const f = S.filtros, leitura = emLeitura();
+  // Categoria sem cadastro aparece e filtra como "Outros", igual ao Início e à Análise (o toque na Análise filtra por "outros")
+  const comCat = l => l.map(i => { const c = catDe(i.cat, i.tipo); return { ...i, cat: c.id, catNome: c.nome }; });
+  const L = C.filtrarItens(comCat(lancs), f, S.meuId);
+  const FX = C.filtrarItens(comCat(C.itensFixas(S.recorrentes, M)), f, S.meuId);
+  const PC = C.filtrarItens(comCat(C.itensParcelas(S.parcelamentos, M)), f, S.meuId);
+  const filtrando = !!(f.texto.trim() || f.tipo !== "todos" || f.cat || f.quem);
+  if (filtrando && !L.length && !FX.length && !PC.length) {
+    corpo.innerHTML = `<div class="vazio"><p>Nada encontrado com esses filtros.</p><button type="button" class="btn-sec" data-acao="limpar-filtros">Limpar filtros</button></div>`;
+    return;
+  }
+  const meta = i => [i.catNome, nomeForma(i.forma), nomeDe(i.criadoPor)].filter(Boolean).join(" · ");
+  let h = "";
+  if (!lancs.length) {
+    h += secao("Lançamentos", `<div class="vazio"><p>Nada lançado em ${C.nomeMes(M)}.</p>${leitura ? "" : `<button type="button" class="btn-sec" data-acao="lancar">Lançar gasto</button>`}</div>`);
+  } else if (L.length) {
+    h += secao("Lançamentos", C.agruparPorDia(L, S.hoje).map(g => `<div class="dia"><h4><span>${g.rotulo}</span>${g.itens.filter(i => i.tipo === "despesa").length > 1 ? `<span class="valor">${C.fmt(g.total)}</span>` : ""}</h4>
+      <ul class="lista">${g.itens.map(i => `<li>${linhaItem("lanc:" + i.id, catDe(i.cat, i.tipo).cor, i.desc || i.catNome, meta(i), i.valor, i.tipo === "receita", leitura)}</li>`).join("")}</ul></div>`).join(""));
+  }
+  if (FX.length) {
+    h += secao("Fixas do mês", `<ul class="lista">${FX.map(i => `<li>${linhaItem("fixa:" + i.id, catDe(i.cat, i.tipo).cor, i.desc, [`dia ${i.dia}`, i.ajustado ? "ajustado" : ""].filter(Boolean).join(" · "), i.valor, i.tipo === "receita", leitura)}${checkPago(i, leitura)}</li>`).join("")}</ul>`);
+  }
+  if (PC.length) {
+    h += secao("Parcelas", `<ul class="lista">${PC.map(i => `<li>${linhaItem("parc:" + i.id, catDe(i.cat, "despesa").cor, i.desc || i.catNome, `${i.k}/${i.n}`, i.valor, false, leitura)}</li>`).join("")}</ul>`);
+  }
+  corpo.innerHTML = h;
+  pintarEstilos(corpo);
+}
+
+// Fixas e parcelas
+function renderFixas() {
+  const corpo = $("#fixas-corpo");
+  if (!S.pronto) { corpo.innerHTML = `<p class="leg vazio">Carregando…</p>`; return; }
+  const M = S.mesExibido, leitura = emLeitura(), fx = C.itensFixas(S.recorrentes, M);
+  const grupo = (tipo, titulo, botao, acao) => {
+    const it = fx.filter(i => i.tipo === tipo), total = it.reduce((s, i) => s + i.valor, 0);
+    const linhas = it.map(i => `<li>${linhaItem("fixa:" + i.id, catDe(i.cat, tipo).cor, i.desc, [`dia ${i.dia}`, nomeForma(i.forma), i.ajustado ? "ajustado" : ""].filter(Boolean).join(" · "), i.valor, false, leitura)}${checkPago(i, leitura)}</li>`).join("");
+    return `<section class="secao"><div class="secao-topo"><h3>${titulo}</h3>${it.length ? `<span class="valor">${C.fmt(total)}</span>` : ""}</div>
+      ${it.length ? `<ul class="lista">${linhas}</ul>` : `<p class="leg">Nada em ${C.nomeMes(M)}.</p>`}${leitura ? "" : `<button type="button" class="btn-sec" data-acao="${acao}">${botao}</button>`}</section>`;
+  };
+  const parcs = S.parcelamentos.map(p => ({ p, pr: C.progresso(p, M) })).filter(x => x.pr);
+  const ativos = parcs.filter(x => x.pr.estado === "ativo");
+  const linhaParc = ({ p, pr }) => {
+    const c = catDe(p.cat, "despesa");
+    const dentro = `<i class="cor" data-cor="${esc(c.cor)}"></i><span class="item-txt"><span class="item-t">${esc(p.desc || c.nome)}</span>
+      <span class="leg">${pr.k}/${pr.n} · ${C.fmt(pr.valorMes)} por mês</span><span class="leg">Falta ${C.fmt(pr.falta)} · até ${C.mesCurto(pr.fim)}</span>
+      <span class="barra fina" aria-hidden="true"><i data-w="${((100 * pr.k) / pr.n).toFixed(2)}"></i></span></span>`;
+    return `<li class="parc">${leitura ? `<div class="item">${dentro}</div>` : `<button type="button" class="item" data-item="parc:${esc(p.id)}">${dentro}</button>`}</li>`;
+  };
+  const fora = S.recorrentes.filter(r => !C.ativaEm(r, M)).map(r => linhaItem("fixa:" + r.id, catDe(r.cat, r.tipo).cor, r.desc, M < r.inicio ? `Começa em ${C.rotuloMes(r.inicio)}` : `Encerrada em ${C.rotuloMes(r.fim)}`, null, false, leitura))
+    .concat(parcs.filter(x => x.pr.estado !== "ativo").map(({ p, pr }) => linhaItem("parc:" + p.id, catDe(p.cat, "despesa").cor, p.desc || catDe(p.cat, "despesa").nome, pr.estado === "futuro" ? `Começa em ${C.rotuloMes(p.inicio)}` : `Terminou em ${C.rotuloMes(pr.fim)}`, null, false, leitura)));
+  const aberto = $("#fixas-corpo details[open]") ? " open" : "";
+  corpo.innerHTML = grupo("receita", "Renda fixa", "Nova renda fixa", "nova-renda") + grupo("despesa", "Contas fixas", "Nova conta fixa", "nova-conta")
+    + `<section class="secao"><h3>Parcelamentos</h3>${ativos.length ? `<ul class="lista">${ativos.map(linhaParc).join("")}</ul>` : `<p class="leg">Nenhuma parcela em ${C.nomeMes(M)}.</p>`}${leitura ? "" : `<button type="button" class="btn-sec" data-acao="novo-parc">Novo parcelamento</button>`}</section>`
+    + (fora.length ? `<details class="secao fora"${aberto}><summary>Fora deste mês (${fora.length})</summary><ul class="lista">${fora.map(x => `<li>${x}</li>`).join("")}</ul></details>` : "");
+  pintarEstilos(corpo);
+}
+
+// Ajustes
+let metaSujo = false, metaCampo = null;
+function renderAjustes() {
+  const leitura = emLeitura(), inp = $("#meta-valor");
+  if (document.activeElement !== inp && !metaSujo) metaCampo.set(S.config.metaEconomia);
+  inp.disabled = leitura;
+  $("#meta-salvar").hidden = leitura;
+  renderCats();
+  renderExportar();
+  renderCasal(leitura);
+  $("#rodape").textContent = S.modo === "local" ? "Sobra · modo local" : S.fb ? "Sobra · sincronizado entre os aparelhos" : "Sobra · sincronizado pelo Claude";
+}
+function renderCasal(leitura) {
+  const casal = identidade.casal;
+  $("#dois").hidden = S.modo === "local";
+  $("#dois-txt").textContent = casal ? TXT_DOIS.site : TXT_DOIS.claude;
+  $("#casal").hidden = !casal;
+  $("#conta").hidden = !S.fb;
+  if (S.fb) $("#conta-email").textContent = S.fb.email ? `Conectado como ${S.fb.email}` : "Conectado";
+  if (!casal) return;
+  const P = identidade.pessoas();
+  $("#casal-nomes").innerHTML = ["p1", "p2"].map(k => `<li><span>${esc(P[k])}</span></li>`).join("");
+  $("#pessoas-editar").hidden = leitura;
+  $("#aparelho-txt").textContent = S.meuId ? `Este aparelho é de: ${identidade.nomePessoa(S.meuId)}` : "Este aparelho ainda não tem dono";
+  $("#pessoa-trocar").textContent = S.meuId ? "Trocar" : "Escolher";
+}
+function renderCats() {
+  const tipo = S.catTipo, leitura = emLeitura();
+  for (const b of $$("#cat-tipo [data-v]")) b.setAttribute("aria-pressed", String(b.dataset.v === tipo));
+  const li = (c, arq) => `<li><span class="cat-nome"><i class="cor" data-cor="${esc(c.cor)}"></i><span class="item-t">${esc(c.nome)}</span>${c.grupo === "dia" ? `<span class="leg">Dia a dia</span>` : ""}</span>${leitura ? "" : arq
+    ? `<button type="button" class="btn-link" data-acao="cat-restaurar" data-cat-id="${esc(c.id)}">Restaurar</button>`
+    : `<span class="acoes-li"><button type="button" class="btn-link" data-acao="cat-renomear" data-cat-id="${esc(c.id)}">${c.tipo === "despesa" ? "Editar" : "Renomear"}</button>${c.id === "outros" || c.id === "outros_receita" ? "" : `<button type="button" class="btn-link" data-acao="cat-arquivar" data-cat-id="${esc(c.id)}">Arquivar</button>`}</span>`}</li>`;
+  const ativas = S.cats.filter(c => c.tipo === tipo && !c.arquivada), arq = S.cats.filter(c => c.tipo === tipo && c.arquivada);
+  const box = $("#cats-corpo"), aberto = $("details[open]", box) ? " open" : "";
+  box.innerHTML = `<ul class="lista">${ativas.map(c => li(c, false)).join("")}</ul>`
+    + (arq.length ? `<details${aberto}><summary>Arquivadas (${arq.length})</summary><ul class="lista">${arq.map(c => li(c, true)).join("")}</ul></details>` : "")
+    + (leitura ? "" : `<button type="button" class="btn-sec" data-acao="cat-nova">Nova categoria</button>`);
+  pintarEstilos(box);
+}
+function renderExportar() {
+  const M = S.mesExibido, nome = C.nomeMes(M), dl = !!S.dl, b = S.backup, tem = S.meses.has(M);
+  // Site: download direto (Blob) com "Copiar" ao lado como alternativa
+  const copia = (acao, rot, on) => (S.dl && S.dl.local ? `<button type="button" class="btn-link" data-acao="${acao}" aria-label="${rot}"${on ? "" : " disabled"}>Copiar</button>` : "");
+  const par = (a, b2) => (b2 ? `<div class="acoes">${a}${b2}</div>` : a);
+  const csv = par(`<button type="button" class="btn-sec" data-acao="csv"${tem ? "" : " disabled"}>${dl ? `CSV de ${nome}` : `Copiar CSV de ${nome}`}</button>`, copia("csv-copiar", `Copiar CSV de ${nome}`, tem));
+  const backup = b && b.estado === "preparando" ? `<button type="button" class="btn-sec" disabled>Preparando backup… ${b.feito} de ${b.total} meses</button>`
+    : b && b.estado === "pronto" ? par(`<button type="button" class="btn-prim" data-acao="backup-entregar">${dl ? "Baixar backup (JSON)" : "Copiar backup"}</button>`, copia("backup-copiar", "Copiar backup", true))
+    : `<button type="button" class="btn-sec" data-acao="backup-preparar"${S.db ? "" : " disabled"}>Preparar backup (JSON)</button>`;
+  $("#exportar-corpo").innerHTML = csv + backup;
+}
+
+// Componentes das folhas
+function seg(nome, opcoes, atual, rotulo) {
+  return `<div class="seg" role="group" aria-label="${esc(rotulo)}" data-seg="${nome}">${opcoes.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === atual}">${esc(t)}</button>`).join("")}</div>`;
+}
+function ligarSeg(raiz, nome, aoMudar) {
+  const g = $(`[data-seg="${nome}"]`, raiz);
+  g.addEventListener("click", e => {
+    const b = e.target.closest("button[data-v]");
+    if (!b || b.disabled) return;
+    for (const x of $$("button", g)) x.setAttribute("aria-pressed", String(x === b));
+    aoMudar(b.dataset.v);
+  });
+}
+function chipsCat(tipo, sel, aberto) {
+  const rank = C.rankCategorias(todosLancs(), tipo, catsAtivas(tipo));
+  let lista = aberto ? rank : rank.slice(0, 6);
+  if (sel && !lista.some(c => c.id === sel)) { const c = S.cats.find(x => x.id === sel && x.tipo === tipo); if (c) lista = lista.concat(c); }
+  const chip = c => `<button type="button" class="chip" data-cat="${esc(c.id)}" aria-pressed="${c.id === sel}"><i class="cor" data-cor="${esc(c.cor)}"></i>${esc(c.nome)}</button>`;
+  // "Mais": os 6 atalhos continuam no topo; o resto vem em dois grupos com subtítulo
+  const resto = aberto ? lista.slice(6) : [], dia = resto.filter(c => c.grupo === "dia");
+  if (dia.length) {
+    const outras = resto.filter(c => c.grupo !== "dia");
+    return lista.slice(0, 6).map(chip).join("") + `<p class="chips-sub">Dia a dia</p>${dia.map(chip).join("")}`
+      + (outras.length ? `<p class="chips-sub">Outras</p>${outras.map(chip).join("")}` : "");
+  }
+  return lista.map(chip).join("") + (!aberto && rank.length > lista.length ? `<button type="button" class="chip chip-mais" data-mais>Mais</button>` : "");
+}
+function ligarCats(box, F, tipo) {
+  const pintar = () => { box.innerHTML = chipsCat(tipo(), F.cat, F.aberto); pintarEstilos(box); };
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-mais")) {
+      F.aberto = true;
+      pintar();
+      const prox = $$("[data-cat]", box)[6];
+      if (prox) prox.focus();
+      return;
+    }
+    F.cat = b.dataset.cat;
+    for (const x of $$("[data-cat]", box)) x.setAttribute("aria-pressed", String(x === b));
+    limparErro(FOLHA && FOLHA.el, "cat");
+  });
+  pintar();
+  return pintar;
+}
+const formasChips = sel => Object.entries(C.FORMAS).map(([v, t]) => `<button type="button" class="chip" data-forma="${v}" aria-pressed="${v === sel}">${t}</button>`).join("");
+function ligarFormas(box, F, opcional) {
+  box.addEventListener("click", e => {
+    const b = e.target.closest("[data-forma]");
+    if (!b) return;
+    F.forma = opcional && F.forma === b.dataset.forma ? null : b.dataset.forma;
+    for (const x of $$("[data-forma]", box)) x.setAttribute("aria-pressed", String(x.dataset.forma === F.forma));
+    limparErro(FOLHA && FOLHA.el, "forma");
+  });
+}
+function ligarValor(inp, inicial, aoMudar, zeroVisivel = false) {
+  let v = inicial || 0;
+  const pintar = () => {
+    inp.value = v || zeroVisivel ? C.fmtValor(v) : "";
+    if (document.activeElement === inp) { const n = inp.value.length; try { inp.setSelectionRange(n, n); } catch (e) { /* sem seleção */ } }
+  };
+  inp.addEventListener("input", () => {
+    const x = C.mascara(inp.value);
+    if (x !== null) v = x;
+    pintar();
+    aoMudar(v, null);
+  });
+  inp.addEventListener("paste", e => {
+    e.preventDefault();
+    const x = C.parseValor(e.clipboardData ? e.clipboardData.getData("text") : "");
+    if (x === null) { aoMudar(v, "Valor não reconhecido."); return; }
+    v = x;
+    pintar();
+    aoMudar(v, null);
+  });
+  pintar();
+  return { get: () => v, set: x => { v = x || 0; pintar(); } };
+}
+const passoHtml = (id, M, travado) => `<div class="passo" id="${id}"${travado ? ' data-travado=""' : ""}><button type="button" class="btn-icone" data-d="-1" aria-label="Mês anterior"${travado ? " disabled" : ""}>${ICO.esq}</button><output aria-live="polite">${esc(C.rotuloMes(M))}</output><button type="button" class="btn-icone" data-d="1" aria-label="Próximo mês"${travado ? " disabled" : ""}>${ICO.dir}</button></div>`;
+function ligarPasso(el, M, { min = "2000-01", max = "2099-12", aoMudar } = {}) {
+  let v = M;
+  const travado = el.hasAttribute("data-travado");
+  const pintar = () => {
+    $("output", el).textContent = C.rotuloMes(v);
+    if (travado) return;
+    const [a, b] = $$("[data-d]", el);
+    a.disabled = v <= min;
+    b.disabled = v >= max;
+  };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-d]");
+    if (!b || b.disabled || travado) return;
+    const n = C.addMonths(v, +b.dataset.d);
+    if (!n || n < min || n > max) return;
+    v = n;
+    pintar();
+    if (aoMudar) aoMudar(v);
+  });
+  pintar();
+  return { get: () => v };
+}
+function limparErro(raiz, campo) {
+  if (!raiz) return;
+  const p = $(`#e-${campo}`, raiz);
+  if (p) { p.hidden = true; p.textContent = ""; }
+  const i = $(`[data-campo="${campo}"]`, raiz);
+  if (i) i.removeAttribute("aria-invalid");
+}
+function limparErros(raiz) {
+  for (const p of $$(".erro", raiz)) { p.hidden = true; p.textContent = ""; }
+  for (const i of $$("[aria-invalid]", raiz)) i.removeAttribute("aria-invalid");
+}
+function mostrarErro(raiz, e) {
+  const p = $(`#e-${e.campo}`, raiz) || $("#e-geral", raiz);
+  if (!p) return;
+  p.textContent = e.msg;
+  p.hidden = false;
+  const i = $(`[data-campo="${e.campo}"]`, raiz);
+  if (i) { i.setAttribute("aria-invalid", "true"); i.focus(); }
+  if (typeof p.scrollIntoView === "function") p.scrollIntoView({ block: "nearest" });
+}
+const erroGeral = msg => { if (FOLHA) mostrarErro(FOLHA.el, { campo: "geral", msg }); };
+function lancadoPor(l) {
+  const d = l.criadoEm ? new Date(l.criadoEm) : null;
+  const quando = d && !isNaN(d.getTime()) ? ` em ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : "";
+  const quem = nomeDe(l.criadoPor);
+  return quem || quando ? `Lançado${quem ? " por " + quem : ""}${quando}` : "";
+}
+function textoParcelas(v, n, modo, inicio, umAVista) {
+  if (!Number.isInteger(n) || !v) return "";
+  if (n === 1 && umAVista) return "Com 1 parcela, vira um gasto à vista.";
+  const total = C.totalParcelado(v, n, modo), cr = C.cronograma(total, n);
+  if (n < 2 || n > 72 || !cr || total < n || total > C.MAX || !C.mesValido(inicio)) return "";
+  const parte = cr[0] === cr[1] ? `${n}x de ${C.fmt(cr[1])}` : `${n}x: 1ª de ${C.fmt(cr[0])}, demais ${C.fmt(cr[1])}`;
+  return `${parte} · total ${C.fmt(total)} · última em ${C.mesCurto(C.addMonths(inicio, n - 1))}`;
+}
+const lembrarForma = f => { if (C.FORMAS[f]) { S.forma = f; pref.gravar("sobra.forma", f); } };
+
+// Lançamento (gasto ou receita)
+const tituloLanc = F => (F.novo ? (F.tipo === "receita" ? "Nova receita" : "Novo gasto") : F.tipo === "receita" ? "Editar receita" : "Editar gasto");
+// pre (só para novo): {cat, valor, desc, forma, hoje, focoSalvar}, vindo dos atalhos e do "Repetir" do Dia a dia
+function abrirLancamento(item, tipo = "despesa", pre = null) {
+  if (emLeitura()) return;
+  const novo = !item, M0 = novo ? null : C.mesDe(item.data), p = novo && pre ? pre : {};
+  const F = { novo, item, tipo: novo ? tipo : item.tipo, id: novo ? novoId() : item.id, cat: novo ? (catValida(p.cat, tipo) ? p.cat : null) : item.cat, forma: !novo && item.forma ? item.forma : C.FORMAS[p.forma] ? p.forma : S.forma, aberto: false, modo: "total", proximo: false, sug: [] };
+  const quem = novo ? "" : lancadoPor(item);
+  const dataIni = novo ? (p.hoje || S.mesExibido === S.mesAtual ? S.hoje : S.mesExibido + "-01") : item.data;
+  const corpo = `${seg("tipo", [["despesa", "Gasto"], ["receita", "Receita"]], F.tipo, "Tipo de lançamento")}
+    ${novo ? "" : `<p class="leg lancado">${esc(quem)}</p>`}
+    <label class="rotulo" for="f-valor">Valor</label>
+    <div class="campo-valor"><span aria-hidden="true">R$</span><input id="f-valor" data-campo="valor" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0,00" aria-describedby="e-valor"></div>
+    <p class="erro" id="e-valor" hidden></p>
+    <p class="rotulo" id="r-cat">Categoria</p><div class="chips" id="f-cats" role="group" aria-labelledby="r-cat"></div><p class="erro" id="e-cat" hidden></p>
+    <label class="rotulo" for="f-desc">Descrição (opcional)</label><input id="f-desc" maxlength="60" placeholder="Ex.: Padaria" autocomplete="off" value="${esc(novo ? p.desc || "" : item.desc)}">
+    <div class="chips sug" id="f-sug" aria-label="Sugestões"></div>
+    <label class="rotulo" for="f-data">Data</label><input id="f-data" data-campo="data" type="date" min="2000-01-01" max="2099-12-31" value="${esc(dataIni)}"><p class="erro" id="e-data" hidden></p>
+    <div id="bloco-forma"><p class="rotulo" id="r-forma">Forma de pagamento</p><div class="chips" id="f-formas" role="group" aria-labelledby="r-forma">${formasChips(F.forma)}</div><p class="erro" id="e-forma" hidden></p></div>
+    ${novo ? `<div id="bloco-parc"><label class="alternar"><input type="checkbox" id="f-parcelado"><span>Parcelado</span></label>
+      <div id="parc-op" hidden><label class="rotulo" for="f-n">Número de parcelas</label><input id="f-n" data-campo="n" type="number" inputmode="numeric" min="1" max="72" value="2"><p class="erro" id="e-n" hidden></p>
+      <p class="rotulo">O valor é</p>${seg("modo", [["total", "Total"], ["parcela", "Da parcela"]], "total", "O valor é")}
+      <p class="rotulo">1ª parcela</p>${seg("quando", [["este", "Este mês"], ["proximo", "Próximo mês"]], "este", "Primeira parcela")}
+      <p class="leg resumo-parc" id="parc-resumo" aria-live="polite"></p></div></div>` : ""}
+    <p class="erro" id="e-geral" hidden></p>`;
+  const el = abrirFolha({
+    chave: novo ? "novo:" + F.id : `meses/${M0}/lancamentos/${item.id}`, item: novo ? null : { tipo: "lanc", id: item.id, M: M0 }, lanc: item || null,
+    titulo: tituloLanc(F), corpo, aoSalvar: () => salvarLancamento(F),
+    rodape: `${novo ? "" : `<button type="button" class="btn-sec perigo" id="btn-excluir">Excluir</button>`}<button type="submit" class="btn-prim" id="btn-salvar">Salvar</button>`,
+  });
+  const q = s => $(s, el);
+  const resumoParc = () => {
+    if (!novo) return;
+    const M = C.mesDe(q("#f-data").value) || S.mesExibido;
+    q("#parc-resumo").textContent = textoParcelas(F.valor.get(), Number(q("#f-n").value), F.modo, F.proximo ? C.addMonths(M, 1) : M, true);
+  };
+  const pintarSug = () => {
+    const t = q("#f-desc").value;
+    F.sug = C.sugestoes(todosLancs().concat(S.parcelamentos), t, F.tipo).filter(x => C.normalizar(x.desc) !== C.normalizar(t));
+    q("#f-sug").innerHTML = F.sug.map((x, i) => `<button type="button" class="chip" data-sug="${i}">${esc(x.desc)}</button>`).join("");
+  };
+  const pintarTipo = () => {
+    q("#folha-titulo").textContent = tituloLanc(F);
+    q("#bloco-forma").hidden = F.tipo !== "despesa";
+    if (novo) q("#bloco-parc").hidden = F.tipo !== "despesa";
+  };
+  F.valor = ligarValor(q("#f-valor"), novo ? p.valor || 0 : item.valor, (v, erro) => {
+    if (erro) mostrarErro(el, { campo: "valor", msg: erro }); else limparErro(el, "valor");
+    resumoParc();
+  });
+  const pintarCats = ligarCats(q("#f-cats"), F, () => F.tipo);
+  ligarFormas(q("#f-formas"), F, false);
+  ligarSeg(el, "tipo", v => {
+    F.tipo = v;
+    if (!catValida(F.cat, v)) F.cat = null;
+    F.aberto = false;
+    pintarCats();
+    pintarTipo();
+    pintarSug();
+  });
+  q("#f-desc").addEventListener("input", pintarSug);
+  q("#f-sug").addEventListener("click", e => {
+    const b = e.target.closest("[data-sug]");
+    if (!b) return;
+    const x = F.sug[+b.dataset.sug];
+    q("#f-desc").value = x.desc;
+    if (catsAtivas(F.tipo).some(c => c.id === x.cat)) { F.cat = x.cat; pintarCats(); limparErro(el, "cat"); }
+    q("#f-sug").innerHTML = "";
+  });
+  if (novo) {
+    q("#f-parcelado").addEventListener("change", () => { q("#parc-op").hidden = !q("#f-parcelado").checked; resumoParc(); });
+    q("#f-n").addEventListener("input", () => { limparErro(el, "n"); resumoParc(); });
+    q("#f-data").addEventListener("change", resumoParc);
+    ligarSeg(el, "modo", v => { F.modo = v; resumoParc(); });
+    ligarSeg(el, "quando", v => { F.proximo = v === "proximo"; resumoParc(); });
+  } else {
+    q("#btn-excluir").addEventListener("click", () => excluirLancamento(F));
+  }
+  pintarTipo();
+  q(p.focoSalvar ? "#btn-salvar" : "#f-valor").focus(); // "Repetir": tudo preenchido, Salvar confirma
+}
+function salvarLancamento(F) {
+  const el = FOLHA.el, q = s => $(s, el);
+  limparErros(el);
+  const tipo = F.tipo, valor = F.valor.get(), data = q("#f-data").value, desc = q("#f-desc").value.trim().slice(0, 60);
+  const cat = catValida(F.cat, tipo) ? F.cat : null, forma = tipo === "despesa" ? F.forma : null;
+  const parcelado = F.novo && tipo === "despesa" && q("#f-parcelado").checked;
+  const n = parcelado ? Number(q("#f-n").value) : 1;
+  const e = C.validarLancamento({ tipo, valor, cat, data, forma, parcelado, n, modo: F.modo });
+  if (e) return mostrarErro(el, e);
+  const M = C.mesDe(data), ts = agoraISO();
+  if (parcelado && n >= 2) {
+    const total = C.totalParcelado(valor, n, F.modo), inicio = F.proximo ? C.addMonths(M, 1) : M;
+    if (!C.mesValido(inicio)) return mostrarErro(el, { campo: "data", msg: "Data inválida." });
+    const path = `parcelamentos/${F.id}`;
+    const doc = { desc, cat, data, total, n, inicio, forma, criadoPor: S.meuId, criadoEm: ts, atualizadoEm: ts };
+    return enviar({
+      chave: FOLHA.chave, exec: () => escrever(path, "set", doc), naFolha: erroGeral,
+      ok: () => { lembrarForma(forma); desfazivel(`Compra de ${C.fmt(total)} em ${n}x salva${foraDoMes(inicio)}`, () => escrever(path, "delete")); },
+    });
+  }
+  const v = parcelado ? C.totalParcelado(valor, 1, F.modo) : valor;
+  if (F.novo) {
+    const path = `meses/${M}/lancamentos/${F.id}`;
+    const doc = { tipo, valor: v, desc, cat, data, forma, criadoPor: S.meuId, criadoEm: ts, atualizadoEm: ts };
+    const nome = tipo === "receita" ? `Receita de ${C.fmt(v)} salva` : `Gasto de ${C.fmt(v)} salvo`;
+    return enviar({
+      chave: FOLHA.chave, exec: () => { indexarMes(M); return escrever(path, "set", doc); }, naFolha: erroGeral,
+      ok: () => { lembrarForma(forma); desfazivel(nome + foraDoMes(M), () => escrever(path, "delete")); },
+    });
+  }
+  const o = F.item, M0 = C.mesDe(o.data), path0 = `meses/${M0}/lancamentos/${o.id}`;
+  const mud = {};
+  for (const [k, x] of Object.entries({ tipo, valor: v, desc, cat, data, forma })) if (x !== o[k]) mud[k] = x;
+  if (!Object.keys(mud).length) return fecharFolha();
+  if (M === M0) {
+    return enviar({ chave: FOLHA.chave, exec: () => escrever(path0, "update", mud), naFolha: erroGeral, ok: () => { lembrarForma(forma); toast("Alterações salvas"); } });
+  }
+  const path1 = `meses/${M}/lancamentos/${o.id}`, doc = C.deepMerge(clonar(cru.get(o) || o), mud);
+  delete doc.id;
+  enviar({
+    chave: FOLHA.chave, exec: () => { indexarMes(M); return escrever(path1, "set", doc); }, naFolha: erroGeral,
+    ok: () => {
+      lembrarForma(forma);
+      toast(`Movido para ${C.rotuloMes(M)}`);
+      escrever(path0, "delete").catch(err => erroFundo(err, "Não foi possível excluir. Tente de novo."));
+    },
+  });
+}
+function excluirLancamento(F) {
+  const o = F.item, path = `meses/${C.mesDe(o.data)}/lancamentos/${o.id}`, raw = clonar(cru.get(o));
+  fecharFolha();
+  escrever(path, "delete").catch(e => erroFundo(e, "Não foi possível excluir. Tente de novo."));
+  desfazivel(o.tipo === "receita" ? "Receita excluída" : "Gasto excluído", () => escrever(path, "set", raw, false));
+}
+
+// Conta ou renda fixa
+const mesRef = (r, M) => (M < r.inicio ? r.inicio : r.fim && M > r.fim ? r.fim : M);
+function abrirFixa(tipo, item, catInicial) {
+  if (emLeitura()) return;
+  const novo = !item, Mx = S.mesExibido;
+  const F = { novo, item, tipo: novo ? tipo : item.tipo, id: novo ? novoId() : item.id, cat: novo ? catInicial || null : item.cat, forma: novo ? null : item.forma, aberto: false };
+  const ref = novo ? Mx : mesRef(item, Mx), travado = !novo && item.inicio < S.mesAtual;
+  const receita = () => F.tipo === "receita";
+  const podeEncerrar = !novo && Mx > item.inicio && (item.fim == null || Mx <= item.fim);
+  const corpo = `${novo ? seg("tipo", [["despesa", "Conta"], ["receita", "Renda"]], F.tipo, "Tipo") : ""}
+    <label class="rotulo" for="x-desc">Descrição</label><input id="x-desc" data-campo="desc" maxlength="40" placeholder="Ex.: Aluguel" autocomplete="off" value="${esc(novo ? "" : item.desc)}"><p class="erro" id="e-desc" hidden></p>
+    <label class="rotulo" for="x-valor">${novo ? "Valor" : `Valor em ${esc(C.nomeMes(ref))}`}</label>
+    <div class="campo-valor"><span aria-hidden="true">R$</span><input id="x-valor" data-campo="valor" inputmode="numeric" autocomplete="off" placeholder="0,00"></div><p class="erro" id="e-valor" hidden></p>
+    <p class="rotulo" id="r-xcat">Categoria</p><div class="chips" id="x-cats" role="group" aria-labelledby="r-xcat"></div><p class="erro" id="e-cat" hidden></p>
+    <label class="rotulo" for="x-dia" id="r-dia">${receita() ? "Dia do recebimento" : "Dia do vencimento"}</label><input id="x-dia" data-campo="dia" type="number" inputmode="numeric" min="1" max="31" value="${novo ? +S.hoje.slice(8) : item.dia}"><p class="erro" id="e-dia" hidden></p>
+    <p class="rotulo" id="r-xforma">Forma de pagamento (opcional)</p><div class="chips" id="x-formas" role="group" aria-labelledby="r-xforma">${formasChips(F.forma)}</div>
+    <p class="rotulo">Começa em</p>${passoHtml("x-inicio", novo ? Mx : item.inicio, travado)}${travado ? `<p class="leg">Já tem meses passados: o início não muda aqui.</p>` : ""}<p class="erro" id="e-inicio" hidden></p>
+    ${novo ? `<p class="rotulo">Termina em (opcional)</p><label class="alternar"><input type="checkbox" id="x-semfim" checked><span>Sem data para acabar</span></label><div id="x-fim-bloco" hidden>${passoHtml("x-fim", Mx)}</div><p class="erro" id="e-fim" hidden></p>`
+      : item.fim ? `<p class="leg">Termina em ${esc(C.rotuloMes(item.fim))}.</p>` : ""}
+    <p class="erro" id="e-geral" hidden></p>`;
+  const titulo = () => (novo ? (receita() ? "Nova renda fixa" : "Nova conta fixa") : receita() ? "Editar renda fixa" : "Editar conta fixa");
+  const el = abrirFolha({
+    chave: novo ? "novo:" + F.id : `recorrentes/${item.id}`, item: novo ? null : { tipo: "fixa", id: item.id }, titulo: titulo(), corpo, aoSalvar: () => salvarFixa(F),
+    rodape: novo ? `<button type="submit" class="btn-prim" id="btn-salvar">Salvar</button>`
+      : `${podeEncerrar ? `<button type="button" class="btn-sec" id="btn-encerrar">Encerrar</button>` : ""}<button type="button" class="btn-sec perigo" id="btn-excluir">Excluir</button><button type="submit" class="btn-prim" id="btn-salvar">Salvar</button>`,
+  });
+  const q = s => $(s, el);
+  F.valor = ligarValor(q("#x-valor"), novo ? 0 : C.valorFixa(item, ref), (v, erro) => { if (erro) mostrarErro(el, { campo: "valor", msg: erro }); else limparErro(el, "valor"); });
+  const pintarCats = ligarCats(q("#x-cats"), F, () => F.tipo);
+  ligarFormas(q("#x-formas"), F, true);
+  F.ini = ligarPasso(q("#x-inicio"), novo ? Mx : item.inicio, { aoMudar: () => limparErro(el, "inicio") });
+  if (novo) {
+    F.fim = ligarPasso(q("#x-fim"), Mx, { aoMudar: () => limparErro(el, "fim") });
+    q("#x-semfim").addEventListener("change", () => { q("#x-fim-bloco").hidden = q("#x-semfim").checked; limparErro(el, "fim"); });
+    ligarSeg(el, "tipo", v => {
+      F.tipo = v;
+      if (!catValida(F.cat, v)) F.cat = null;
+      F.aberto = false;
+      pintarCats();
+      q("#folha-titulo").textContent = titulo();
+      q("#r-dia").textContent = receita() ? "Dia do recebimento" : "Dia do vencimento";
+    });
+  } else {
+    q("#btn-excluir").addEventListener("click", () => excluirFixa(F));
+    if (podeEncerrar) q("#btn-encerrar").addEventListener("click", () => encerrarFixa(F));
+  }
+  q("#x-desc").focus();
+}
+function salvarFixa(F) {
+  const el = FOLHA.el, q = s => $(s, el);
+  limparErros(el);
+  const desc = q("#x-desc").value.trim().slice(0, 40), valor = F.valor.get(), dia = Number(q("#x-dia").value);
+  const cat = catValida(F.cat, F.tipo) ? F.cat : null, inicio = F.ini.get();
+  const fim = F.novo ? (q("#x-semfim").checked ? null : F.fim.get()) : F.item.fim;
+  const e = C.validarFixa({ tipo: F.tipo, desc, valor, cat, dia, inicio, fim });
+  if (e) return mostrarErro(el, e);
+  const ts = agoraISO();
+  if (F.novo) {
+    const path = `recorrentes/${F.id}`, rotulo = F.tipo === "receita" ? "Renda fixa salva" : "Conta fixa salva";
+    const doc = { tipo: F.tipo, desc, cat, dia, inicio, fim, valores: [{ desde: inicio, valor }], ajustes: {}, pagos: {}, forma: F.forma, criadoPor: S.meuId, criadoEm: ts, atualizadoEm: ts };
+    return enviar({ chave: FOLHA.chave, exec: () => escrever(path, "set", doc), naFolha: erroGeral, ok: () => desfazivel(rotulo, () => escrever(path, "delete")) });
+  }
+  const o = F.item, patch = {};
+  for (const [k, x] of [["desc", desc], ["cat", cat], ["dia", dia], ["forma", F.forma]]) if (x !== o[k]) patch[k] = x;
+  if (inicio !== o.inicio) Object.assign(patch, C.patchInicioFixa(o, inicio));
+  const base = C.deepMerge(o, patch), M = mesRef(base, S.mesExibido), atual = C.valorFixa(base, M), nome = C.nomeMes(M);
+  const gravar = (extra, msg) => {
+    const p = C.deepMerge(patch, extra || {});
+    if (!Object.keys(p).length) return fecharFolha();
+    enviar({ chave: FOLHA.chave, exec: () => escrever(`recorrentes/${o.id}`, "update", p), naFolha: erroGeral, ok: () => toast(msg) });
+  };
+  if (valor === atual) return gravar(null, "Alterações salvas");
+  abrirDialogo({
+    titulo: "Aplicar o novo valor", texto: `${C.fmt(atual)} → ${C.fmt(valor)}`,
+    botoes: [
+      { rotulo: `Só em ${nome}`, classe: "btn-prim", acao: () => gravar(C.patchValorFixa(base, M, valor, "mes"), `Valor ajustado só em ${nome}`) },
+      { rotulo: `De ${nome} em diante`, classe: "btn-prim", acao: () => gravar(C.patchValorFixa(base, M, valor, "diante"), `Novo valor a partir de ${nome}`) },
+      { rotulo: "Cancelar" },
+    ],
+  });
+}
+function encerrarFixa(F) {
+  const o = F.item, min = C.addMonths(o.inicio, 1), max = o.fim || "2099-12";
+  let alvo = S.mesExibido < min ? min : S.mesExibido > max ? max : S.mesExibido;
+  const txt = M => `Sai dos meses a partir de ${C.rotuloMes(M)}. Os anteriores continuam iguais.`;
+  abrirDialogo({
+    titulo: `Encerrar ${o.desc}?`, texto: txt(alvo), corpo: `<p class="rotulo">A partir de</p>${passoHtml("d-mes", alvo)}`,
+    aoMontar: d => ligarPasso($("#d-mes", d), alvo, { min, max, aoMudar: v => { alvo = v; $("#dlg-x", d).textContent = txt(v); } }),
+    botoes: [
+      { rotulo: "Encerrar", classe: "btn-prim", acao: () => {
+        fecharFolha();
+        escrever(`recorrentes/${o.id}`, "update", C.patchEncerrar(alvo)).catch(e => erroFundo(e));
+        toast(`Encerrada a partir de ${C.nomeMes(alvo)}`);
+      } },
+      { rotulo: "Cancelar" },
+    ],
+  });
+}
+function excluirFixa(F) {
+  const o = F.item;
+  abrirDialogo({
+    titulo: `Excluir ${o.desc}?`, texto: "Some de todos os meses, inclusive dos que já passaram. Para manter o histórico, use Encerrar.",
+    botoes: [{ rotulo: "Excluir", classe: "btn-prim perigo", acao: () => {
+      const path = `recorrentes/${o.id}`, raw = clonar(cru.get(o));
+      fecharFolha();
+      escrever(path, "delete").catch(e => erroFundo(e, "Não foi possível excluir. Tente de novo."));
+      desfazivel(o.tipo === "receita" ? "Renda fixa excluída" : "Conta fixa excluída", () => escrever(path, "set", raw, false));
+    } }, { rotulo: "Cancelar" }],
+  });
+}
+
+// Parcelamento
+function abrirParcelamento(item) {
+  if (emLeitura()) return;
+  const novo = !item, Mx = S.mesExibido;
+  const F = { novo, item, id: novo ? novoId() : item.id, cat: novo ? null : item.cat, forma: novo ? "credito" : item.forma, modo: "total", aberto: false };
+  const inicio = novo ? S.mesAtual : item.inicio;
+  const corpo = `<label class="rotulo" for="p-desc">Descrição</label><input id="p-desc" maxlength="60" placeholder="Ex.: Geladeira" autocomplete="off" value="${esc(novo ? "" : item.desc)}">
+    <label class="rotulo" for="p-valor">Valor</label>
+    <div class="campo-valor"><span aria-hidden="true">R$</span><input id="p-valor" data-campo="valor" inputmode="numeric" autocomplete="off" placeholder="0,00"></div>
+    <p class="rotulo">O valor é</p>${seg("modo", [["total", "Total"], ["parcela", "Da parcela"]], "total", "O valor é")}<p class="erro" id="e-valor" hidden></p>
+    <label class="rotulo" for="p-n">Número de parcelas</label><input id="p-n" data-campo="n" type="number" inputmode="numeric" min="2" max="72" value="${novo ? 2 : item.n}"><p class="erro" id="e-n" hidden></p>
+    <p class="rotulo" id="r-pcat">Categoria</p><div class="chips" id="p-cats" role="group" aria-labelledby="r-pcat"></div><p class="erro" id="e-cat" hidden></p>
+    <p class="rotulo" id="r-pforma">Forma de pagamento</p><div class="chips" id="p-formas" role="group" aria-labelledby="r-pforma">${formasChips(F.forma)}</div>
+    <p class="rotulo">Primeira parcela em</p>${passoHtml("p-inicio", inicio)}<p class="leg" id="p-leg" aria-live="polite"></p><p class="erro" id="e-inicio" hidden></p>
+    <p class="leg resumo-parc" id="p-resumo" aria-live="polite"></p><p class="erro" id="e-geral" hidden></p>`;
+  const el = abrirFolha({
+    chave: novo ? "novo:" + F.id : `parcelamentos/${item.id}`, item: novo ? null : { tipo: "parc", id: item.id },
+    titulo: novo ? "Novo parcelamento" : "Editar parcelamento", corpo, aoSalvar: () => salvarParcelamento(F),
+    rodape: `${novo ? "" : `<button type="button" class="btn-sec perigo" id="btn-excluir">Excluir</button>`}<button type="submit" class="btn-prim" id="btn-salvar">Salvar</button>`,
+  });
+  const q = s => $(s, el);
+  const atualizar = () => {
+    const n = Number(q("#p-n").value), v = F.valor.get(), ini = F.ini.get();
+    q("#p-resumo").textContent = textoParcelas(v, n, F.modo, ini, false);
+    const total = C.totalParcelado(v, n, F.modo);
+    const pr = Number.isInteger(n) && n >= 2 && total ? C.progresso({ total, n, inicio: ini }, Mx) : null;
+    q("#p-leg").textContent = !pr ? "" : pr.estado === "ativo" ? `Em ${C.nomeMes(Mx)}: parcela ${pr.k} de ${pr.n}` : pr.estado === "futuro" ? `Começa em ${C.rotuloMes(ini)}` : `Terminou em ${C.rotuloMes(pr.fim)}`;
+  };
+  F.valor = ligarValor(q("#p-valor"), novo ? 0 : item.total, (v, erro) => { if (erro) mostrarErro(el, { campo: "valor", msg: erro }); else limparErro(el, "valor"); atualizar(); });
+  ligarCats(q("#p-cats"), F, () => "despesa");
+  ligarFormas(q("#p-formas"), F, false);
+  F.ini = ligarPasso(q("#p-inicio"), inicio, { aoMudar: atualizar });
+  ligarSeg(el, "modo", v => { F.modo = v; atualizar(); });
+  q("#p-n").addEventListener("input", () => { limparErro(el, "n"); atualizar(); });
+  if (!novo) q("#btn-excluir").addEventListener("click", () => excluirParcelamento(F));
+  atualizar();
+  q("#p-desc").focus();
+}
+function salvarParcelamento(F) {
+  const el = FOLHA.el, q = s => $(s, el);
+  limparErros(el);
+  const desc = q("#p-desc").value.trim().slice(0, 60), v = F.valor.get(), n = Number(q("#p-n").value), inicio = F.ini.get();
+  const cat = catValida(F.cat, "despesa") ? F.cat : null;
+  const e = C.validarParcelamento({ valor: v, n, modo: F.modo, cat, inicio });
+  if (e) return mostrarErro(el, e);
+  const total = C.totalParcelado(v, n, F.modo), ts = agoraISO();
+  if (F.novo) {
+    const path = `parcelamentos/${F.id}`, doc = { desc, cat, data: null, total, n, inicio, forma: F.forma, criadoPor: S.meuId, criadoEm: ts, atualizadoEm: ts };
+    return enviar({ chave: FOLHA.chave, exec: () => escrever(path, "set", doc), naFolha: erroGeral, ok: () => desfazivel("Parcelamento salvo", () => escrever(path, "delete")) });
+  }
+  const o = F.item, patch = {};
+  for (const [k, x] of [["desc", desc], ["cat", cat], ["forma", F.forma], ["total", total], ["n", n], ["inicio", inicio]]) if (x !== o[k]) patch[k] = x;
+  if (!Object.keys(patch).length) return fecharFolha();
+  const gravar = () => enviar({ chave: FOLHA.chave, exec: () => escrever(`parcelamentos/${o.id}`, "update", patch), naFolha: erroGeral, ok: () => toast("Alterações salvas") });
+  const recalcula = "total" in patch || "n" in patch || "inicio" in patch;
+  if (recalcula && (inicio < o.inicio ? inicio : o.inicio) < S.mesAtual) {
+    return abrirDialogo({
+      titulo: "Corrigir parcelamento", texto: "Corrigir este parcelamento recalcula todas as parcelas, inclusive dos meses passados. Continuar?",
+      botoes: [{ rotulo: "Continuar", classe: "btn-prim", acao: gravar }, { rotulo: "Cancelar" }],
+    });
+  }
+  gravar();
+}
+function excluirParcelamento(F) {
+  const o = F.item;
+  abrirDialogo({
+    titulo: o.desc ? `Excluir ${o.desc}?` : "Excluir parcelamento?", texto: "Some de todos os meses, inclusive dos que já passaram.",
+    botoes: [{ rotulo: "Excluir", classe: "btn-prim perigo", acao: () => {
+      const path = `parcelamentos/${o.id}`, raw = clonar(cru.get(o));
+      fecharFolha();
+      escrever(path, "delete").catch(e => erroFundo(e, "Não foi possível excluir. Tente de novo."));
+      desfazivel("Parcelamento excluído", () => escrever(path, "set", raw, false));
+    } }, { rotulo: "Cancelar" }],
+  });
+}
+
+// Ações de um toque
+function abrirItem(ref) {
+  if (emLeitura()) return;
+  const [tipo, id] = [ref.slice(0, 4), ref.slice(5)];
+  if (tipo === "lanc") { const l = (S.meses.get(S.mesExibido) || []).find(x => x.id === id); if (l) abrirLancamento(l); }
+  else if (tipo === "fixa") { const r = S.recorrentes.find(x => x.id === id); if (r) abrirFixa(r.tipo, r); }
+  else if (tipo === "parc") { const p = S.parcelamentos.find(x => x.id === id); if (p) abrirParcelamento(p); }
+}
+function marcarPago(id, pago, deProximas) {
+  if (emLeitura() || !S.recorrentes.some(r => r.id === id)) return;
+  const M = deProximas ? S.mesAtual : S.mesExibido, path = `recorrentes/${id}`;
+  escrever(path, "update", { pagos: { [M]: pago } }).catch(e => { erroFundo(e); agendarRender(); });
+  if (deProximas && pago) desfazivel("Conta marcada como paga", () => escrever(path, "update", { pagos: { [M]: false } }));
+}
+function lancarSaldo() {
+  const c = calcCard();
+  if (!c) return;
+  const M = S.mesAtual, Mp = c.id.slice(6), path = `meses/${M}/lancamentos/${c.id}`, ts = agoraISO();
+  const doc = { tipo: c.tipo, valor: c.valor, desc: c.desc, cat: c.cat, data: M + "-01", forma: null, origem: "saldo", criadoPor: S.meuId, criadoEm: ts, atualizadoEm: ts };
+  S.tratados.add(Mp);
+  const marcar = () => { indexarMes(M); return patchConfig({ fechamentos: { [Mp]: "lancado" } }); };
+  const p = escrever(path, "set", doc);
+  // Firebase: as duas escritas vão já para a fila do SDK (em ordem); esperar o servidor para marcar o fechamento
+  // perderia a marca se o app fosse fechado sem internet
+  (S.db && S.db.escritaDireta ? Promise.all([p, marcar()]) : p.then(marcar))
+    .catch(e => { S.tratados.delete(Mp); erroFundo(e); });
+  desfazivel(`Saldo de ${C.nomeMes(Mp)} lançado`, () => {
+    S.tratados.delete(Mp);
+    return Promise.all([escrever(path, "delete"), patchConfig({ fechamentos: { [Mp]: null } })]);
+  });
+  render();
+}
+function ignorarSaldo() {
+  const c = calcCard();
+  if (!c) return;
+  const Mp = c.id.slice(6);
+  S.tratados.add(Mp);
+  patchConfig({ fechamentos: { [Mp]: "ignorado" } }).catch(e => { S.tratados.delete(Mp); erroFundo(e); });
+  desfazivel("Card dispensado", () => { S.tratados.delete(Mp); return patchConfig({ fechamentos: { [Mp]: null } }); });
+  render();
+}
+function marcarGuia(k) {
+  S.onb = { ...S.onb, [k]: true };
+  pref.gravar("sobra.onb", S.onb);
+  render();
+}
+function dialogoCategoria(cat) {
+  const tipo = cat ? cat.tipo : S.catTipo, gasto = tipo === "despesa";
+  abrirDialogo({
+    titulo: cat ? (gasto ? "Editar categoria" : "Renomear categoria") : tipo === "receita" ? "Nova categoria de receita" : "Nova categoria de gasto",
+    corpo: `<label class="rotulo" for="d-nome">Nome</label><input id="d-nome" maxlength="24" autocomplete="off" value="${esc(cat ? cat.nome : "")}"><p class="erro" id="d-erro" hidden></p>`
+      + (gasto ? `<label class="alternar"><input type="checkbox" id="d-dia"${cat && cat.grupo === "dia" ? " checked" : ""} aria-describedby="d-dia-leg"><span>Gasto do dia a dia</span></label><p class="leg" id="d-dia-leg">Vira atalho no bloco Dia a dia do Início.</p>` : ""),
+    aoMontar: d => { const i = $("#d-nome", d); i.focus(); i.select(); i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("[data-i='0']", d).click(); } }); },
+    botoes: [{ rotulo: cat ? "Salvar" : "Criar", classe: "btn-prim", acao: d => {
+      const nome = $("#d-nome", d).value.trim();
+      const e = C.validarCategoria({ id: cat && cat.id, nome }, catsAtivas(tipo));
+      if (e) { const p = $("#d-erro", d); p.textContent = e.msg; p.hidden = false; return false; }
+      const grupo = gasto && $("#d-dia", d).checked ? "dia" : "geral";
+      if (cat) {
+        const mudouGrupo = gasto && grupo !== cat.grupo;
+        gravarCategoria(cat, mudouGrupo ? { nome, grupo } : { nome }, mudouGrupo ? "Categoria atualizada" : "Categoria renomeada");
+      } else {
+        const cor = C.PALETA[S.cats.filter(c => !c.padrao).length % C.PALETA.length];
+        escrever(`categorias/${novoId()}`, "set", { nome, tipo, cor, grupo, arquivada: false, criadoEm: agoraISO() }).catch(err => erroFundo(err));
+        toast("Categoria criada");
+      }
+    } }, { rotulo: "Cancelar" }],
+  });
+}
+function gravarCategoria(cat, mud, msg) {
+  const path = `categorias/${cat.id}`, existe = S.catsDocs.some(d => d.id === cat.id);
+  const p = existe ? escrever(path, "update", mud)
+    : escrever(path, "set", { nome: cat.nome, tipo: cat.tipo, cor: cat.cor, grupo: cat.grupo, arquivada: cat.arquivada, criadoEm: agoraISO(), ...mud });
+  p.catch(e => erroFundo(e));
+  toast(msg);
+}
+
+// Exportação
+// Site: fora do sandbox do Claude, o download é um Blob com <a download>
+const baixarLocal = Object.freeze({
+  local: true,
+  save({ filename, data }) {
+    const tipo = /\.csv$/i.test(filename) ? "text/csv;charset=utf-8" : "application/json;charset=utf-8";
+    const url = URL.createObjectURL(new Blob([data], { type: tipo }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.hidden = true;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  },
+});
+function entregar(filename, data, copia) {
+  const dl = S.dl;
+  if (!dl) return copiar(copia ?? data);
+  let p;
+  try { p = Promise.resolve(dl.save({ filename, data })); } catch (e) { p = Promise.reject(e); }
+  p.then(() => toast(dl.local ? "Download iniciado" : "Arquivo salvo"), e => toast(e && e.code === "declined" ? "Download cancelado" : "Não foi possível exportar. Tente de novo."));
+}
+function copiar(txt) {
+  const manual = () => abrirDialogo({
+    titulo: "Copiar", texto: "Não deu para copiar automaticamente. Toque e segure no texto para copiar.",
+    corpo: `<textarea id="d-copia" readonly rows="8" aria-label="Conteúdo para copiar">${esc(txt)}</textarea>`,
+    aoMontar: d => { const t = $("#d-copia", d); t.focus(); t.select(); }, botoes: [{ rotulo: "Fechar" }],
+  });
+  try {
+    const cb = navigator.clipboard;
+    if (!cb || typeof cb.writeText !== "function") return manual();
+    cb.writeText(txt).then(() => toast("Copiado"), manual);
+  } catch (e) { manual(); }
+}
+function exportarCSV(soCopiar) {
+  const M = S.mesExibido, lancs = S.meses.get(M);
+  if (!lancs) return;
+  const csv = C.csvMes(M, dadosMes(lancs), (id, tipo) => catDe(id, tipo).nome, nomeCSV);
+  if (soCopiar === true) return copiar(csv.replace(/^﻿/, ""));
+  entregar(`sobra-${M}.csv`, csv, csv.replace(/^﻿/, ""));
+}
+function mesesBackup() {
+  const set = new Set(Object.keys(S.config.meses).concat(S.mesAtual));
+  for (const [M, l] of S.meses) if (l.length) set.add(M);
+  const lista = [...set].filter(C.mesValido).sort();
+  for (let M = lista[0]; M && M < S.mesAtual; M = C.addMonths(M, 1)) set.add(M);
+  return [...set].filter(C.mesValido).sort();
+}
+async function prepararBackup() {
+  if (!S.db || (S.backup && S.backup.estado === "preparando")) return;
+  const meses = mesesBackup(), progresso = { estado: "preparando", feito: 0, total: meses.length };
+  S.backup = progresso;
+  renderExportar();
+  try {
+    const lancamentos = {};
+    for (const M of meses) {
+      const snap = await S.db.collection(`meses/${M}/lancamentos`).get();
+      const docs = ((snap && snap.docs) || []).map(d => ({ id: d.id, ...clonar(d.data()) }));
+      if (docs.length) lancamentos[M] = docs;
+      progresso.feito += 1;
+      renderExportar();
+    }
+    S.backup = { estado: "pronto", dados: JSON.stringify({ app: "sobra", schema: 1, exportadoEm: agoraISO(), config: brutos.config, categorias: brutos.categorias, recorrentes: brutos.recorrentes, parcelamentos: brutos.parcelamentos, lancamentos }, null, 2) };
+  } catch (e) {
+    S.backup = null;
+    toast("Não foi possível exportar. Tente de novo.");
+  }
+  renderExportar();
+}
+const entregarBackup = () => { if (S.backup && S.backup.estado === "pronto") entregar(`sobra-backup-${S.hoje}.json`, S.backup.dados); };
+
+// Casal (site): quem usa este aparelho e os nomes dos dois
+function perguntarPessoa() {
+  const P = identidade.pessoas(), escolher = id => () => {
+    identidade.gravarPessoa(id);
+    toast(`Este aparelho é de ${identidade.nomePessoa(id)}`);
+    agendarRender();
+  };
+  abrirDialogo({
+    titulo: "Quem está usando este aparelho?", texto: "Os lançamentos feitos aqui ficam com esse nome. Dá para trocar em Ajustes.",
+    botoes: [{ rotulo: P.p1, classe: "btn-prim", acao: escolher("p1") }, { rotulo: P.p2, classe: "btn-prim", acao: escolher("p2") }],
+    // 1º acesso: sem escolha, os lançamentos sairiam sem autor (criadoPor nulo); Esc não fecha. "Trocar" pode cancelar.
+    fixo: !S.meuId,
+  });
+}
+function editarPessoas() {
+  if (emLeitura()) return;
+  const P = identidade.pessoas();
+  const campo = (k, rot) => `<label class="rotulo" for="d-${k}">${rot}</label><input id="d-${k}" maxlength="24" autocomplete="off" value="${esc(P[k])}">`;
+  abrirDialogo({
+    titulo: "Nomes do casal", corpo: campo("p1", "Primeira pessoa") + campo("p2", "Segunda pessoa") + `<p class="erro" id="d-erro" hidden></p>`,
+    aoMontar: d => { const i = $("#d-p1", d); i.focus(); i.select(); },
+    botoes: [{ rotulo: "Salvar", classe: "btn-prim", acao: d => {
+      const p1 = $("#d-p1", d).value.trim(), p2 = $("#d-p2", d).value.trim(), e = $("#d-erro", d);
+      const msg = !p1 || !p2 ? "Dê um nome para cada pessoa." : C.normalizar(p1) === C.normalizar(p2) ? "Use nomes diferentes." : "";
+      if (msg) { e.textContent = msg; e.hidden = false; return false; }
+      if (p1 === P.p1 && p2 === P.p2) return;
+      patchConfig({ pessoas: { p1, p2 } }).catch(err => erroFundo(err));
+      toast("Nomes salvos");
+    } }, { rotulo: "Cancelar" }],
+  });
+}
+function recarregar() {
+  const t = globalThis.__SOBRA_TESTE__;
+  if (t && typeof t.recarregar === "function") t.recarregar(); else location.reload();
+}
+function sair() {
+  if (!S.fb) return;
+  abrirDialogo({
+    titulo: "Sair da conta?", texto: "Para entrar de novo, use o e-mail e a senha do casal.",
+    botoes: [{ rotulo: "Sair", classe: "btn-prim", acao: () => {
+      const { FB, auth } = S.fb;
+      S.saindo = true;
+      Promise.resolve().then(() => FB.signOut(auth)).then(recarregar, () => { S.saindo = false; toast("Não foi possível sair. Tente de novo."); });
+    } }, { rotulo: "Cancelar" }],
+  });
+}
+
+// Login (site, sem usuário): e-mail e senha do casal; a conta é criada no console do Firebase
+const codigoAuth = e => String((e && e.code) || "").replace(/^auth\//, "");
+function mostrarLogin() {
+  const b = document.body;
+  if (b.hasAttribute("data-login")) return;
+  fecharFolha(false);
+  fecharDialogo(false);
+  b.setAttribute("data-login", "");
+  $("#login").hidden = false;
+  const e = $("#login-email");
+  (e.value ? $("#login-senha") : e).focus();
+}
+function esconderLogin() {
+  document.body.removeAttribute("data-login");
+  $("#login").hidden = true;
+  $("#login-senha").value = "";
+}
+function avisoLogin(erro, aviso) {
+  const p = $("#login-erro");
+  p.textContent = erro || "";
+  p.hidden = !erro;
+  $("#login-aviso").textContent = aviso || "";
+}
+function entrar(e) {
+  e.preventDefault();
+  const btn = $("#login-entrar");
+  if (!S.fb || btn.disabled) return;
+  const email = $("#login-email").value.trim(), senha = $("#login-senha").value;
+  avisoLogin("");
+  if (!email) { avisoLogin("Digite o e-mail."); $("#login-email").focus(); return; }
+  if (!senha) { avisoLogin("Digite a senha."); $("#login-senha").focus(); return; }
+  const { FB, auth } = S.fb;
+  btn.disabled = true;
+  btn.textContent = "Entrando…";
+  Promise.resolve().then(() => FB.signInWithEmailAndPassword(auth, email, senha)).then(() => { $("#login-senha").value = ""; }, err => {
+    avisoLogin(MSG_LOGIN[codigoAuth(err)] || "Não foi possível entrar. Tente de novo.");
+    $("#login-senha").focus();
+  }).then(() => { btn.disabled = false; btn.textContent = "Entrar"; });
+}
+function esqueciSenha(b) {
+  if (!S.fb || b.disabled) return;
+  const email = $("#login-email").value.trim();
+  avisoLogin("");
+  if (!email) { avisoLogin("Digite o e-mail para receber o link."); $("#login-email").focus(); return; }
+  const { FB, auth } = S.fb, ok = "Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha.";
+  b.disabled = true;
+  Promise.resolve().then(() => FB.sendPasswordResetEmail(auth, email)).then(() => avisoLogin("", ok), err => {
+    const c = codigoAuth(err);
+    // Não revela se o e-mail existe
+    if (c === "user-not-found") avisoLogin("", ok);
+    else avisoLogin(["invalid-email", "too-many-requests", "network-request-failed"].includes(c) ? MSG_LOGIN[c] : "Não foi possível enviar o link. Tente de novo.");
+  }).then(() => { b.disabled = false; });
+}
+function alternarSenha(b) {
+  const i = $("#login-senha"), ver = i.type === "password";
+  i.type = ver ? "text" : "password";
+  b.textContent = ver ? "Ocultar" : "Mostrar";
+  b.setAttribute("aria-pressed", String(ver));
+}
+
+const ACOES = {
+  "mes-ant": () => trocarMes(C.addMonths(S.mesExibido, -1)),
+  "mes-prox": () => trocarMes(C.addMonths(S.mesExibido, 1)),
+  "mes-voltar": () => trocarMes(S.mesAtual),
+  "btn-add": () => abrirLancamento(),
+  "btn-lancar": () => abrirLancamento(),
+  lancar: () => abrirLancamento(),
+  "banner-acao": religar,
+  "erro-tentar": () => { if (S.bootFalhou) return recarregar(); S.erroTela = false; $("#erro-tela").hidden = true; render(); },
+  "limpar-filtros": () => { S.filtros = { texto: "", tipo: "todos", cat: "", quem: "" }; $("#busca").value = ""; renderExtrato(); },
+  "fech-lancar": lancarSaldo,
+  "fech-ignorar": ignorarSaldo,
+  "guia-renda": () => abrirFixa("receita", null, "salario"),
+  "guia-conta": () => abrirFixa("despesa"),
+  "guia-parc": () => abrirParcelamento(),
+  "guia-parc-nao": () => marcarGuia("parcelas"),
+  "guia-meta": () => { irPara("ajustes"); $("#meta-valor").focus(); },
+  "guia-meta-pular": () => marcarGuia("meta"),
+  "guia-esconder": () => marcarGuia("oculto"),
+  "nova-renda": () => abrirFixa("receita"),
+  "nova-conta": () => abrirFixa("despesa"),
+  "novo-parc": () => abrirParcelamento(),
+  "dia-atalho": t => abrirLancamento(null, "despesa", { cat: t.dataset.catId }),
+  "dia-repetir": t => {
+    const x = repetir[+t.dataset.rep];
+    if (x) abrirLancamento(null, "despesa", { cat: x.cat, valor: x.ultimoValor, desc: x.desc, forma: x.forma, hoje: true, focoSalvar: true });
+  },
+  "an-cat": t => analiseParaExtrato(t.dataset.catId),
+  "cat-nova": () => dialogoCategoria(null),
+  "cat-renomear": t => { const c = S.cats.find(x => x.id === t.dataset.catId); if (c) dialogoCategoria(c); },
+  "cat-arquivar": t => { const c = S.cats.find(x => x.id === t.dataset.catId); if (c) gravarCategoria(c, { arquivada: true }, "Categoria arquivada"); },
+  "cat-restaurar": t => { const c = S.cats.find(x => x.id === t.dataset.catId); if (c) gravarCategoria(c, { arquivada: false }, "Categoria restaurada"); },
+  csv: exportarCSV,
+  "csv-copiar": () => exportarCSV(true),
+  "backup-preparar": prepararBackup,
+  "backup-entregar": entregarBackup,
+  "backup-copiar": () => { if (S.backup && S.backup.estado === "pronto") copiar(S.backup.dados); },
+  "pessoa-trocar": perguntarPessoa,
+  "pessoas-editar": editarPessoas,
+  sair,
+  "login-mostrar": alternarSenha,
+  "login-esqueci": esqueciSenha,
+};
+
+function ligarEventos() {
+  document.addEventListener("click", e => {
+    const g = e.target.closest && e.target.closest("button, [data-item]");
+    if (g) ultimoGatilho = g;
+  }, true);
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button, [data-item]");
+    if (!t || t.disabled || t.closest("#folha, #dialogo")) return;
+    if (t.id === "toast-acao") return acaoToast();
+    if (t.dataset.tela) return irPara(t.dataset.tela);
+    if (t.dataset.item) return abrirItem(t.dataset.item);
+    const a = ACOES[t.dataset.acao || t.id];
+    if (a) a(t);
+  });
+  document.addEventListener("change", e => {
+    const c = e.target.closest && e.target.closest("[data-pago]");
+    if (c && !c.closest("#folha, #dialogo")) marcarPago(c.dataset.pago, c.checked, !!c.closest("#proximas"));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (DIALOGO) { e.preventDefault(); if (!DIALOGO.fixo) fecharDialogo(); } else if (FOLHA) { e.preventDefault(); fecharFolha(); }
+  });
+  $("#form-login").addEventListener("submit", entrar);
+  $("#busca").addEventListener("input", e => { S.filtros.texto = e.target.value; renderExtrato(); });
+  $("#filtro-tipo").addEventListener("click", e => { const b = e.target.closest("[data-ftipo]"); if (b) { S.filtros.tipo = b.dataset.ftipo; renderExtrato(); } });
+  $("#filtro-cat").addEventListener("change", e => { S.filtros.cat = e.target.value; renderExtrato(); });
+  $("#quem-ops").addEventListener("click", e => { const b = e.target.closest("[data-fquem]"); if (b) { S.filtros.quem = b.dataset.fquem; renderExtrato(); } });
+  $("#cat-tipo").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { S.catTipo = b.dataset.v; renderCats(); } });
+  $("#filtro-analise").addEventListener("click", e => { const b = e.target.closest("[data-fan]"); if (b) { S.filtroAnalise = b.dataset.fan; renderAnalise(); } });
+  metaCampo = ligarValor($("#meta-valor"), 0, () => { metaSujo = true; }, true);
+  $("#form-meta").addEventListener("submit", e => {
+    e.preventDefault();
+    if (emLeitura() || S.pendentes.has("meta")) return;
+    const b = $("#meta-salvar");
+    S.pendentes.add("meta");
+    b.disabled = true;
+    b.textContent = "Salvando…";
+    let solto = false;
+    const liberar = () => { S.pendentes.delete("meta"); b.disabled = false; b.textContent = "Salvar meta"; agendarRender(); };
+    // Firebase sem internet: a meta já está no cache e na fila do SDK; depois de 4 s o botão volta (como a folha)
+    const t = setTimeout(() => { if (S.db && S.db.escritaDireta) { solto = true; metaSujo = false; liberar(); toast("Salvando… conexão lenta", { dur: DESFAZER_MS }); } }, PRAZO_SALVAR);
+    patchConfig(C.patchMeta(S.config, S.mesAtual, metaCampo.get()))
+      .then(() => { metaSujo = false; toast("Meta salva"); }, err => erroFundo(err))
+      .then(() => { clearTimeout(t); if (!solto) liberar(); });
+  });
+  const vv = window.visualViewport;
+  if (vv) { vv.addEventListener("resize", ajustarViewport); vv.addEventListener("scroll", ajustarViewport); }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { tick(); religar(); } });
+  window.addEventListener("online", religar);
+}
+
+// Virada do dia com o app aberto
+function tick() {
+  const h = hojeAgora();
+  if (!h || h === S.hoje) return;
+  const Mn = C.mesDe(h), virou = Mn !== S.mesAtual, eraAtual = S.mesExibido === S.mesAtual;
+  S.hoje = h;
+  if (virou) {
+    S.mesAtual = Mn;
+    if (eraAtual) trocarMes(Mn);
+    carregarMesAnterior();
+  }
+  agendarRender();
+}
+
+function configurarUsuario(u) {
+  if (!u) return;
+  S.user = u;
+  Promise.resolve().then(() => u.id()).then(id => { S.meuId = typeof id === "string" && id ? id : null; agendarRender(); }, () => { /* sem identidade */ });
+  Promise.resolve().then(() => (typeof u.can === "function" ? u.can("data.write") : null)).then(v => {
+    S.podeEscrever = v === true || v === false ? v : null;
+    atualizarSalvar();
+    agendarRender();
+  }, () => { /* não informado */ });
+}
+const modoLocal = () => conectar(C.criarShim(armazem.ok ? armazem : null), "local");
+
+// Caminho Firebase (site)
+function abrirFirestore(FB, app) {
+  const base = { ignoreUndefinedProperties: true };
+  let cache = null;
+  try { if (typeof indexedDB !== "undefined" && indexedDB) cache = FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() }); } catch (e) { cache = null; }
+  if (cache) {
+    try { return FB.initializeFirestore(app, { ...base, localCache: cache }); }
+    catch (e) { console.warn("Sobra: cache do aparelho indisponível; usando só a memória", e && e.code); }
+  }
+  // Sem IndexedDB (aba anônima, navegador restrito). Se o IndexedDB falhar depois, o próprio SDK cai para a memória.
+  return FB.initializeFirestore(app, { ...base, localCache: FB.memoryLocalCache() });
+}
+function iniciarFirebase(FB, cfg) {
+  Object.assign(MSG_ERRO, MSG_ERRO_FB);
+  identidade.casal = true;
+  S.dl = baixarLocal;
+  const app = FB.initializeApp(cfg);
+  const auth = FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence, FB.inMemoryPersistence] });
+  try { auth.languageCode = "pt-BR"; } catch (e) { /* e-mails no idioma padrão do projeto */ }
+  const fs = abrirFirestore(FB, app);
+  S.fb = { FB, auth, fs, uid: null, email: "" };
+  const t = setTimeout(() => { if (!S.db && !document.body.hasAttribute("data-login")) { S.bootLento = true; agendarRender(); } }, PRAZO_CONEXAO);
+  FB.onAuthStateChanged(auth, u => {
+    clearTimeout(t);
+    if (S.bootLento) { S.bootLento = false; agendarRender(); }
+    if (S.fb.uid) {
+      // Saiu (aqui ou em outra aba) ou trocou de conta: recarrega para começar limpo
+      if (!S.saindo && (!u || u.uid !== S.fb.uid)) recarregar();
+      return;
+    }
+    if (!u) { mostrarLogin(); return; }
+    S.fb.uid = u.uid;
+    S.fb.email = u.email || "";
+    S.podeEscrever = true;
+    S.meuId = identidade.lerPessoa();
+    esconderLogin();
+    // Os dados do casal ficam sob casais/{uid}: as regras liberam só para o próprio login
+    conectar(C.criarAdaptador(FB, fs, `casais/${u.uid}`), "nuvem");
+  }, e => erroFatal(e));
+}
+function iniciar() {
+  S.hoje = hojeAgora();
+  S.mesAtual = C.mesDe(S.hoje);
+  S.mesExibido = S.mesAtual;
+  const f = pref.ler("sobra.forma", "pix");
+  S.forma = C.FORMAS[f] ? f : "pix";
+  const o = pref.ler("sobra.onb", {});
+  S.onb = o && typeof o === "object" ? o : {};
+  ligarEventos();
+  render();
+  // Fonte dos dados, por prioridade: hook de teste → Firebase (site) → Claude (artifact) → modo local
+  const teste = globalThis.__SOBRA_TESTE__, cl = globalThis.claude;
+  // Nos testes, __SOBRA_TESTE__.config (se presente) substitui a config colada; config: null força o caminho sem Firebase
+  const cfg = teste && "config" in teste ? teste.config : FIREBASE_CONFIG;
+  if (teste && teste.FB) iniciarFirebase(teste.FB, cfg || { apiKey: "teste", projectId: "sobra-teste" });
+  else if (cfg) {
+    // vendor/firebase.js tem defer: roda antes do DOMContentLoaded
+    const ir = () => (globalThis.FB ? iniciarFirebase(globalThis.FB, cfg) : erroFatal(new Error("vendor/firebase.js não carregou"), "Não foi possível carregar o app. Confira a internet e tente de novo."));
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { try { ir(); } catch (e) { erroFatal(e); } }, { once: true });
+    else ir();
+  } else if (!cl || typeof cl.use !== "function") { S.dl = baixarLocal; modoLocal(); }
+  else {
+    const usar = nome => new Promise(res => {
+      try { Promise.resolve(cl.use(nome)).then(res, () => res(null)); } catch (e) { res(null); }
+    });
+    const t = setTimeout(() => { if (!S.db) { S.bootLento = true; agendarRender(); } }, PRAZO_CONEXAO);
+    usar("db").then(db => {
+      clearTimeout(t);
+      S.bootLento = false;
+      if (db) conectar(db, "nuvem"); else modoLocal();
+    });
+    usar("user").then(configurarUsuario);
+    usar("downloads").then(dl => { S.dl = dl || null; agendarRender(); });
+  }
+  setInterval(tick, 60000);
+}
+function erroFatal(e, msg) {
+  try { console.error("Sobra: falha ao iniciar", e); } catch (x) { /* sem console */ }
+  S.bootFalhou = true;
+  S.erroTela = true;
+  document.body.removeAttribute("data-login");
+  document.body.dataset.estado = "erro";
+  const box = document.getElementById("erro-tela");
+  if (box) { box.hidden = false; if (msg) box.querySelector("p").textContent = msg; }
+}
+try { iniciar(); } catch (e) { erroFatal(e); }
+}
+</script>
+</body>
+</html>
