@@ -405,6 +405,54 @@ details>summary{display:flex;align-items:center;min-height:44px;font-weight:600;
 @media (min-width:480px){.sc-lista>li{grid-template-columns:auto minmax(0,1fr) auto}.sc-lista .sc-sel{grid-column:auto}}
 .secao .sc-sel{width:auto;max-width:100%;min-height:44px;padding:8px 12px;border-color:transparent;background-color:var(--surface-2);font-weight:600}
 
+/* v2.3: importar a fatura (PDF) com IA. Entradas: Contas → Cartões, detalhe do cartão e a folha do "+". */
+.cc-imp{display:flex;margin-top:12px}
+.cc-imp .btn-pilula,.cd-imp,.imp-atalho .btn-link,.imp-escolher{display:inline-flex;align-items:center;gap:8px}
+.cd-imp{width:100%;margin-top:14px}
+.cd-imp .ic,.imp-atalho .ic,.imp-escolher .ic{width:20px;height:20px}
+.imp-atalho{margin-top:6px}
+.imp-escolher{width:100%;margin-top:18px}
+.folha.cheia{height:100%;max-height:100%;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+.imp-estado{display:grid;justify-items:center;gap:6px;padding:48px 4px 24px;text-align:center}
+.imp-estado .leg{max-width:34ch}
+.imp-msg{max-width:30ch;font:600 18px/1.35 var(--num)}
+.imp-pulso{display:grid;place-items:center;width:64px;height:64px;margin-bottom:10px;border-radius:50%;background:var(--primary-soft);color:var(--primary-txt);animation:pulsar 1.6s ease-in-out infinite}
+.imp-pulso .ic{width:28px;height:28px}
+.imp-erro-ic{display:grid;place-items:center;width:64px;height:64px;margin-bottom:10px;border-radius:50%;background:rgba(225,29,72,.13);color:var(--neg-txt)}
+.imp-erro-ic .ic{width:30px;height:30px}
+#imp-tempo{font-weight:600;color:var(--ink)}
+@keyframes pulsar{0%,100%{transform:scale(.92)}50%{transform:scale(1.04)}}
+.imp-cartao{display:flex;align-items:center;gap:10px;min-width:0;margin-top:4px}
+.imp-cartao .item-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-cartao .leg{flex:none}
+.imp-mes{margin-top:12px}
+.imp-mes output{display:flex;flex-direction:column;line-height:1.3}
+.imp-mes output .leg{font-weight:500}
+.imp-conf{margin-top:12px;font-size:14px;line-height:1.45;color:var(--muted)}
+.imp-conf .dd-num{font-weight:600}
+.imp-dif{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(217,119,6,.08);box-shadow:inset 3px 0 0 var(--warn);color:var(--warn-txt);font-size:14px;font-weight:500}
+.imp-aviso{margin-top:8px}
+.imp-lista{margin-top:10px}
+.imp-item{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.imp-item:first-child{border-top:0}
+.imp-item>.check{align-self:start;margin-left:-10px}
+.imp-l1{display:flex;align-items:center;gap:8px;min-width:0}
+.folha .imp-desc{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px}
+.imp-desc-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-l2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
+.imp-catbox{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.folha .imp-cat{width:auto;min-width:0;max-width:100%;min-height:40px;padding:6px 10px;font-size:16px}
+.imp-dica{flex-basis:100%;margin-top:2px}
+.st-tipo{background:var(--surface-2);color:var(--muted)}
+.st-parc{background:var(--primary-soft);color:var(--primary-txt)}
+.st-estorno{background:rgba(22,163,74,.15);color:var(--pos)}
+.folha-rodape.imp-rodape{flex-direction:column;gap:6px}
+.imp-rodape .btn-sec,.imp-rodape .btn-prim{flex:none;width:100%}
+.imp-rodape .duas{display:flex;gap:12px}
+.imp-rodape .duas>*{flex:1 1 0;min-width:0;width:auto}
+.imp-sel{display:flex;justify-content:space-between;gap:12px}
+.imp-rodape .erro{margin:0}
+
 /* Navegação inferior e botão + */
 #nav{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px env(safe-area-inset-right) calc(var(--sb) + 4px) env(safe-area-inset-left);border-top:1px solid var(--line);background:var(--surface)}
 #nav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:56px;padding:0 2px;border:0;background:none;color:var(--muted);font-size:12px;font-weight:600;line-height:1.2;text-align:center}
@@ -486,6 +534,7 @@ body[data-login] #topo,body[data-login] #banner,body[data-login] main,body[data-
   #toast{bottom:24px}
   .folha-fundo{align-items:center;justify-content:center;padding:24px}
   .folha{width:min(480px,100%);max-height:min(820px,100%);border-radius:24px}
+  .folha.cheia{width:min(640px,100%);height:min(900px,100%);padding-top:0;border-radius:24px}
   .folha-rodape{padding-bottom:12px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -519,6 +568,7 @@ body[data-login] #topo,body[data-login] #banner,body[data-login] main,body[data-
   <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
   <symbol id="i-compartilhar" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></symbol>
   <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-importar" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6.5M9.5 14 12 11.5l2.5 2.5"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
   <symbol id="c-carrinho" viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 10.3a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.4-1.1L20 7.5H6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol>
@@ -1211,7 +1261,7 @@ function sanear(tipoDoc, id, d, M) {
     const data = dataValida(d.data) && d.data.slice(0, 7) === Mx ? d.data : dataNoMes(Mx, dataValida(d.data) ? +d.data.slice(8) : 1);
     return {
       id, tipo: d.tipo, valor: d.valor, desc: texto(d.desc, 60), cat: catOk(d.cat, d.tipo), data,
-      forma: d.tipo === "receita" ? null : forma, cartao: d.tipo === "receita" ? null : cartao, origem: d.origem === "saldo" ? "saldo" : null, criadoPor, criadoEm, atualizadoEm,
+      forma: d.tipo === "receita" ? null : forma, cartao: d.tipo === "receita" ? null : cartao, origem: d.origem === "saldo" || d.origem === "importacao" ? d.origem : null, criadoPor, criadoEm, atualizadoEm,
     };
   }
   return null;
@@ -1606,6 +1656,178 @@ function creditoSemCartao(dados, mesAtual, idsCartoes) {
   return lancs.concat(parcs, fixas);
 }
 
+// Importar fatura em PDF com IA (v2.3). A resposta da IA é dado NÃO confiável: passa toda por aqui antes de chegar à tela.
+const TIPOS_FATURA = Object.freeze(["compra", "parcela", "taxa", "pagamento", "estorno"]);
+// "PARC 03/10", "- 3 de 10", "03/10" no fim da descrição de uma parcela
+const MARCA_PARCELA = /\s*-?\s*(?:parc(?:ela)?\.?\s*)?\d{1,2}\s*(?:\/|de)\s*\d{1,2}\s*$/i;
+// Sequências longas de dígitos (número de cartão, CPF, conta) nunca chegam à tela nem ao banco
+const semDocumentos = s => s.replace(/\d(?:[\s.\-/]?\d){8,}/g, "…");
+const intIA = v => (typeof v === "number" ? v : typeof v === "string" && /^\s*\d{1,3}\s*$/.test(v) ? +v : NaN);
+function dataIA(v) {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (dataValida(s)) return s;
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  const d = m ? `${m[3]}-${pad(+m[2])}-${pad(+m[1])}` : "";
+  return dataValida(d) ? d : null;
+}
+// Centavos inteiros e positivos. Número inteiro = centavos (como o esquema pede); número com fração = reais;
+// texto = valor escrito ("1.234,56", "R$ 45,90", "-50,00") lido como reais.
+function centavosIA(v) {
+  let c = null;
+  if (typeof v === "number" && Number.isFinite(v)) c = Number.isInteger(v) ? Math.abs(v) : Math.round(Math.abs(v) * 100);
+  else if (typeof v === "string") c = parseValor(v);
+  return ehInt(c) && c >= 1 && c <= MAX ? c : null;
+}
+function textoIA(v, max) {
+  if (typeof v !== "string") return "";
+  return semDocumentos(v.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").replace(/\s+/g, " ").trim()).slice(0, max).trim();
+}
+function somarAnos(d, n) {
+  const M = `${+d.slice(0, 4) + n}-${d.slice(5, 7)}`;
+  return mesValido(M) ? dataNoMes(M, +d.slice(8)) : null;
+}
+// Virada de ano: nada da fatura é depois do vencimento (sem ele, depois de hoje); e, numa fatura que vence em janeiro,
+// compra de janeiro lida com o ano anterior volta ao ano certo (parcelas podem ser antigas e ficam como vieram).
+function anoDaFatura(d, tipo, vence, hoje) {
+  const lim = vence || (dataValida(hoje) ? hoje : null);
+  if (lim && d > lim) d = somarAnos(d, -1) || d;
+  if (vence && tipo !== "parcela" && difDias(d, vence) > 330) { const x = somarAnos(d, 1); if (x && x <= vence) d = x; }
+  return d;
+}
+function itemIA(x, validas, vence, hoje) {
+  if (!ehObj(x)) return null;
+  let tipo = TIPOS_FATURA.includes(x.tipo) ? x.tipo : "compra";
+  const p = ehObj(x.parcela) ? x.parcela : null, k = p ? intIA(p.k) : NaN, n = p ? intIA(p.n) : NaN;
+  let parcela = ehInt(k) && ehInt(n) && k >= 1 && k <= n && n <= 72 && n >= 2 ? { k, n } : null;
+  if (tipo === "parcela" && !parcela) tipo = "compra";
+  if (tipo === "compra" && parcela) tipo = "parcela";
+  if (tipo !== "parcela") parcela = null;
+  let descricao = textoIA(x.descricao, 120);
+  if (parcela) descricao = descricao.replace(MARCA_PARCELA, "").trim();
+  descricao = descricao.slice(0, 60).trim();
+  const data = dataIA(x.data), valor = centavosIA(x.valor);
+  if (!data || !valor || !descricao) return null;
+  return { data: anoDaFatura(data, tipo, vence, hoje), descricao, valor, tipo, parcela, categoria: typeof x.categoria === "string" && validas.has(x.categoria) ? x.categoria : "outros" };
+}
+// op: {categorias: ids válidos (despesa), hoje}. Devolve null se a resposta não for um objeto.
+function normalizarExtracao(bruto, op = {}) {
+  let o = bruto;
+  if (typeof o === "string") { try { o = JSON.parse(o.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")); } catch (e) { o = null; } }
+  if (!ehObj(o)) return null;
+  const validas = new Set(op.categorias || []), vencimento = dataIA(o.vencimento), fechamento = dataIA(o.fechamento);
+  const itens = [];
+  let descartados = 0;
+  for (const x of Array.isArray(o.itens) ? o.itens.slice(0, 500) : []) {
+    const r = itemIA(x, validas, vencimento, op.hoje);
+    if (r) itens.push(r); else descartados += 1;
+  }
+  return { vencimento, fechamento, totalFatura: centavosIA(o.totalFatura), banco: textoIA(o.banco, 40) || null, itens, descartados };
+}
+// Descrição parecida: iguais sem acento/pontuação, uma contém a outra (4+ letras) ou poucas letras de diferença
+function distancia(a, b) {
+  let ant = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    ant = cur;
+  }
+  return ant[b.length];
+}
+function descParecida(a, b) {
+  const x = normDesc(a).replace(/[^a-z0-9]/g, ""), y = normDesc(b).replace(/[^a-z0-9]/g, "");
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const [c, l] = x.length <= y.length ? [x, y] : [y, x];
+  if (c.length >= 4 && l.includes(c)) return true;
+  return distancia(x, y) <= Math.max(1, Math.floor(l.length / 5));
+}
+// "Já lançado": mesmo cartão, valor igual, data ±2 dias e descrição parecida. Parcela: parcelamento do mesmo cartão com
+// o mesmo n e a mesma parcela (±1 centavo). Estorno: receita "Estorno: …" de mesmo valor e data ±2 dias.
+// Supervisor v2.3: no crédito SEM cartão (dados de antes da v2.2) também conta (na dúvida, vem desmarcado); e o que a
+// importação já gravou e foi renomeado é reconhecido pela data exata (compra/estorno com origem "importacao"; parcela
+// pela data da compra, a que veio ou item.dataOriginal, calculada para a fatura M).
+function jaLancado(item, cartao, lancs, parcs) {
+  if (!item || !cartao || !dataValida(item.data) || item.tipo === "pagamento") return false;
+  const doCartao = x => x.forma === "credito" && (x.cartao === cartao || !x.cartao);
+  if (item.tipo === "parcela" && item.parcela) {
+    const { k, n } = item.parcela, datas = [item.data, item.dataOriginal].filter(dataValida);
+    return (parcs || []).some(p => !!p && doCartao(p) && p.n === n && ehInt(p.total)
+      && [valorParcela(p.total, n, k), Math.floor(p.total / n)].some(v => Math.abs(v - item.valor) <= 1)
+      && (descParecida(p.desc, item.descricao) || datas.includes(p.data)));
+  }
+  const estorno = item.tipo === "estorno", importado = l => l.origem === "importacao" && l.data === item.data;
+  return (lancs || []).some(l => !!l && l.valor === item.valor && dataValida(l.data) && Math.abs(difDias(l.data, item.data)) <= 2 && (estorno
+    ? l.tipo === "receita" && (descParecida(l.desc, "Estorno: " + item.descricao) || importado(l))
+    : l.tipo === "despesa" && doCartao(l) && (descParecida(l.desc, item.descricao) || importado(l))));
+}
+// Data da compra de uma parcela k/n que está na fatura M: a fatura mostra a data da compra (a 1ª parcela caiu k−1
+// faturas antes) ou a data desta parcela (cai na própria M: volta k−1 meses, mesmo dia, limitado ao mês).
+function dataOriginalParcela(data, k, M, cartao) {
+  if (!dataValida(data) || !ehInt(k) || k < 1) return null;
+  const f = faturaDe(data, cartao);
+  if (!f || !mesValido(M)) return data;
+  if (addMonths(f, k - 1) === M) return data;
+  if (f === M) { const Mx = addMonths(mesDe(data), -(k - 1)); return Mx && mesValido(Mx) ? dataNoMes(Mx, +data.slice(8)) : data; }
+  return data;
+}
+// Categoria de uma descrição já usada (a mais recente vence); só gastos
+function historicoCategorias(lista) {
+  const m = new Map();
+  for (const l of lista || []) {
+    if (!l || l.tipo === "receita" || typeof l.cat !== "string" || !l.cat) continue;
+    const k = normDesc(l.desc);
+    if (!k) continue;
+    const a = m.get(k);
+    if (!a || maisRecente(l, a) > 0) m.set(k, l);
+  }
+  return new Map([...m].map(([k, l]) => [k, l.cat]));
+}
+// Saída estruturada pedida ao Gemini. Sc = Schema do firebase/ai (Schema.object/array/string/integer/enumString);
+// cats = ids das categorias de gasto aceitas (com "outros").
+function esquemaFatura(Sc, cats) {
+  const nulo = (f, description) => f({ nullable: true, description });
+  return Sc.object({
+    properties: {
+      vencimento: nulo(Sc.string, "Vencimento da fatura, AAAA-MM-DD"), fechamento: nulo(Sc.string, "Fechamento da fatura, AAAA-MM-DD"),
+      totalFatura: nulo(Sc.integer, "Total a pagar desta fatura, em centavos"), banco: nulo(Sc.string, "Banco ou emissor do cartão"),
+      itens: Sc.array({ items: Sc.object({
+        properties: {
+          data: Sc.string({ description: "AAAA-MM-DD" }), descricao: Sc.string({ description: "Estabelecimento, sem a parcela" }),
+          valor: Sc.integer({ description: "Centavos, sempre positivo" }), tipo: Sc.enumString({ enum: TIPOS_FATURA.slice() }),
+          parcela: Sc.object({ nullable: true, properties: { k: Sc.integer(), n: Sc.integer() } }), categoria: Sc.enumString({ enum: cats.slice() }),
+        },
+        optionalProperties: ["parcela"],
+      }) }),
+    },
+  });
+}
+// Erro da IA (firebase/ai 13.4.0) → motivo para a mensagem. AIError: code sem prefixo ("fetch-error", "error"...),
+// status HTTP em customErrorData.status; fetch que não saiu (sem rede) = "error"; signal abortado = DOMException AbortError.
+function classeErroIA(e) {
+  if (e && e.name === "AbortError") return "abortado";
+  const code = e && typeof e.code === "string" ? e.code : "", st = e && e.customErrorData ? e.customErrorData.status : null, msg = String((e && e.message) || "");
+  if (code.startsWith("appCheck/")) return /network/.test(code) ? "rede" : "appcheck"; // token do App Check recusado
+  if (["api-not-enabled", "no-api-key", "no-project-id", "no-app-id"].includes(code)) return "desativada";
+  if (/app.?check/i.test(msg)) return "appcheck";
+  if (st === 429 || /resource.?exhausted|quota/i.test(msg)) return "limite";
+  if (code === "fetch-error") {
+    if (st === 404 || (st === 400 && /model/i.test(msg) && /not (?:be )?found|not supported|unsupported/i.test(msg))) return "modelo";
+    if (st === 401 || st === 403) return "desativada";
+    if (st === 400 || st === 413) return "pdf";
+    return st >= 500 ? "ocupada" : "outro";
+  }
+  if (code === "error") return "rede";
+  if (code === "response-error" || code === "parse-failed" || code === "invalid-content") return "pdf";
+  return "outro";
+}
+// Ordem: histórico (mesma descrição) → sugestão da IA → "outros". validas: Set de ids ativos (opcional)
+function categoriaSugerida(desc, catIA, hist, validas) {
+  const ok = c => typeof c === "string" && !!c && (!validas || validas.has(c));
+  const h = hist && typeof hist.get === "function" ? hist.get(normDesc(desc)) : null;
+  return ok(h) ? h : ok(catIA) ? catIA : "outros";
+}
+
 globalThis.Core = Object.freeze({
   MAX, FORMAS, CATEGORIAS, PALETA,
   hojeISO, mesDe, mesValido, dataValida, diasNoMes, addMonths, mesesEntre, dataNoMes, difDias,
@@ -1620,6 +1842,7 @@ globalThis.Core = Object.freeze({
   PESSOAS_PADRAO, criarAdaptador, erroFirestore,
   relatorioMes, variacao, evolucao, textoResumo,
   CORES_CARTAO, validarCartao, faturaDe, datasFatura, statusFatura, faturaDoCartao, faturasDoCartao, resumoCartao, faturasAPagar, creditoSemCartao,
+  TIPOS_FATURA, normalizarExtracao, descParecida, jaLancado, dataOriginalParcela, historicoCategorias, categoriaSugerida, classeErroIA, esquemaFatura,
 });
 }
 </script>
@@ -1641,6 +1864,13 @@ const FIREBASE_CONFIG = {
   appId: "1:997499069194:web:3ad9a7bfe900b4e66fd0f3",
 };
 // ═════════════════════════════════════ fim da configuração ═════════════════════════════
+// v2.3: IA que lê a fatura em PDF (Firebase AI Logic + Gemini Developer API, plano gratuito). Troque os modelos aqui:
+// se o principal responder "modelo não encontrado/não suportado", o app tenta 1 vez o reserva.
+const IA_MODELO = "gemini-3.7-flash";
+const IA_MODELO_RESERVA = "gemini-flash-latest";
+// App Check da IA: chave PÚBLICA do site no reCAPTCHA Enterprise (Fraud Defense), registrada no console do Firebase →
+// App Check. null desliga. Vale só para a IA (app Firebase separado, ver prepararIA): login e Firestore não dependem dele.
+const APPCHECK_SITE_KEY = "6Lf3kDouAAAAAIZWKAzI3S1OrxVsI08SWTRJPCvb";
 
 const C = globalThis.Core;
 const PRAZO_CONEXAO = 10000, PRAZO_SALVAR = 4000, DESFAZER_MS = 8000, TOAST_MS = 4000;
@@ -2158,12 +2388,14 @@ function abrirFolha({ chave, item = null, lanc = null, titulo, corpo, rodape, ao
 }
 function fecharFolha(focar = true) {
   if (!FOLHA) return;
-  const { el, gatilho } = FOLHA;
+  const { el, gatilho, aoFechar } = FOLHA;
   FOLHA = null;
   fecharDialogo(false);
   el.remove();
   inerte(FUNDO(), false);
   if (focar) focarGatilho(gatilho);
+  // v2.3: a importação cancela a leitura da IA e avisa o que já entrou quando a folha fecha
+  if (aoFechar) { try { aoFechar(); } catch (e) { console.error("Sobra: ao fechar a folha", e); } }
 }
 function atualizarSalvar() {
   if (!FOLHA) return;
@@ -3002,7 +3234,9 @@ function renderCartoes(corpo) {
     h = `<section class="secao vazio-cc"><h3>Cartões</h3><p class="leg">Cadastre seus cartões para ver as faturas fechadas, a aberta e o que já está comprometido nos próximos meses.</p>${novo}</section>`;
   } else {
     const info = infoCartoes();
-    h = `<div class="cc-lista">${ativos.map(k => blocoCartao(k, info.porId.get(k.id), leitura)).join("")}</div>`
+    // v2.3: importar a fatura em PDF (no modo leitura, desabilitado)
+    h = (iaDisponivel() ? `<div class="cc-imp"><button type="button" class="btn-pilula" data-acao="importar" id="importar-fatura"${leitura ? " disabled" : ""}>${ic("i-importar")}Importar fatura (PDF)</button></div>` : "")
+      + `<div class="cc-lista">${ativos.map(k => blocoCartao(k, info.porId.get(k.id), leitura)).join("")}</div>`
       + (info.carregando ? `<p class="leg cc-aviso" role="status">Carregando as compras dos últimos meses…</p>` : info.falhou ? `<p class="leg cc-aviso">Sem conexão: algumas compras dos meses anteriores podem faltar.</p>` : "")
       + (novo ? `<div class="cc-acoes">${novo}</div>` : "")
       + semCartaoHtml(info, ativos, leitura);
@@ -3292,7 +3526,9 @@ function abrirLancamento(item, tipo = "despesa", pre = null) {
   const F = { novo, item, tipo: novo ? tipo : item.tipo, id: novo ? novoId() : item.id, cat: novo ? (catValida(p.cat, tipo) ? p.cat : null) : item.cat, forma: !novo && item.forma ? item.forma : C.FORMAS[p.forma] ? p.forma : S.forma, cartao: novo ? cartaoPadrao() : item.cartao || null, aberto: false, modo: "total", proximo: false, sug: [] };
   const quem = novo ? "" : lancadoPor(item);
   const dataIni = novo ? (p.hoje || S.mesExibido === S.mesAtual ? S.hoje : S.mesExibido + "-01") : item.data;
-  const corpo = `${seg("tipo", [["despesa", "Gasto"], ["receita", "Receita"]], F.tipo, "Tipo de lançamento")}
+  // v2.3: atalho do "+" para importar a fatura do cartão em PDF (só gasto novo, no site, com cartão cadastrado)
+  const atalhoImp = novo && iaDisponivel() && cartoesAtivos().length ? `<p class="imp-atalho" id="f-imp"><button type="button" class="btn-link" id="f-importar">${ic("i-importar")}Importar fatura do cartão (PDF)</button></p>` : "";
+  const corpo = `${seg("tipo", [["despesa", "Gasto"], ["receita", "Receita"]], F.tipo, "Tipo de lançamento")}${atalhoImp}
     ${novo ? "" : `<p class="leg lancado">${esc(quem)}</p>`}
     <label class="rotulo" for="f-valor">Valor</label>
     <div class="campo-valor"><span aria-hidden="true">R$</span><input id="f-valor" data-campo="valor" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0,00" aria-describedby="e-valor"></div>
@@ -3328,7 +3564,9 @@ function abrirLancamento(item, tipo = "despesa", pre = null) {
     q("#folha-titulo").textContent = tituloLanc(F);
     q("#bloco-forma").hidden = F.tipo !== "despesa";
     if (novo) q("#bloco-parc").hidden = F.tipo !== "despesa";
+    if (atalhoImp) q("#f-imp").hidden = F.tipo !== "despesa";
   };
+  if (atalhoImp) q("#f-importar").addEventListener("click", () => { fecharFolha(); abrirImportacao(null); });
   F.valor = ligarValor(q("#f-valor"), novo ? p.valor || 0 : item.valor, (v, erro) => {
     if (erro) mostrarErro(el, { campo: "valor", msg: erro }); else limparErro(el, "valor");
     resumoParc();
@@ -3748,7 +3986,8 @@ function abrirCartao(id) {
           ${prev > 0 ? `<p class="leg">${C.fmt(f.totalComprometido)} já lançados + ${C.fmt(prev)} de fixas previstas</p>` : ""}
           ${pagavel ? `<button type="button" class="btn-sec" data-fpaga="${f.M}" data-v="${f.status === "paga" ? "0" : "1"}">${f.status === "paga" ? "Desmarcar" : "Marcar como paga"}</button>` : ""}</div></details></li>`;
     };
-    const h = `<div class="cd-cartao">${faceCartao(k, false)}</div>${r.limite != null ? `<div class="cd-lim">${limiteHtml(k, r)}</div>` : ""}
+    const imp = iaDisponivel() && !k.arquivado ? `<button type="button" class="btn-sec cd-imp" data-imp-cartao id="cd-importar"${leitura ? " disabled" : ""}>${ic("i-importar")}Importar fatura (PDF)</button>` : "";
+    const h = `<div class="cd-cartao">${faceCartao(k, false)}</div>${imp}${r.limite != null ? `<div class="cd-lim">${limiteHtml(k, r)}</div>` : ""}
       ${r.proximas > 0 ? `<p class="leg cd-lim">Próximas faturas: ${C.fmt(r.proximas)} já comprometidos</p>` : ""}
       <p class="rotulo">Faturas</p><ol class="fat-lista">${lista.map(fat).join("")}</ol>${info.carregando ? `<p class="leg" role="status">Carregando as compras dos últimos meses…</p>` : ""}`;
     $("#folha-titulo", el).textContent = k.nome;
@@ -3765,6 +4004,8 @@ function abrirCartao(id) {
   corpo.addEventListener("click", e => {
     const b = e.target.closest("[data-fpaga]");
     if (b) marcarFatura(id, b.dataset.fpaga, b.dataset.v === "1");
+    const im = e.target.closest("[data-imp-cartao]");
+    if (im && !im.disabled) abrirImportacao(id);
   });
   const fechar = $("[data-fechar-cd]", el);
   if (fechar) fechar.addEventListener("click", () => fecharFolha());
@@ -3815,6 +4056,442 @@ function atribuir(refs, cartaoId) {
   gravar(k.id).catch(e => erroFundo(e));
   desfazivel(alvo.length === 1 ? `Compra atribuída ao cartão ${k.nome}` : `${alvo.length} compras atribuídas ao cartão ${k.nome}`, () => gravar(null));
 }
+// ─── v2.3: importar a fatura do cartão (PDF) com IA ──────────────────────────────────────────────────────────────
+// Cartão + arquivo → aviso (até "Não mostrar de novo") → leitura pela IA (até 90 s; dá para cancelar) → revisão →
+// gravação. Nada é gravado antes de "Lançar" na revisão. O PDF vai só para a IA (inline, base64) e não fica salvo.
+// Tudo o que vem da IA passa por C.normalizarExtracao e chega à tela só com esc() ou textContent.
+const IA_MAX_BYTES = 15 * 1024 * 1024, IA_PRAZO = 90000, CHAVE_AVISO_IA = "sobra.ia.aviso";
+const AVISO_IA = "A fatura será enviada ao Gemini (Google) só para leitura. No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele. O PDF não fica salvo no Sobra.";
+const MSG_IA = Object.freeze({
+  pdf: "Não deu para ler este PDF. Ele pode estar protegido por senha ou ilegível.",
+  senha: "Este PDF está protegido por senha. Salve uma cópia sem senha (no app do banco ou em Imprimir → Salvar como PDF) e tente de novo.",
+  naoPdf: "Este arquivo não é um PDF. Escolha o PDF da fatura.",
+  vazio: "Nenhum item encontrado nesta fatura. Confira se o PDF é a fatura do cartão.",
+  limite: "Limite gratuito da IA atingido. Tente de novo em alguns minutos.",
+  rede: "Sem conexão. Confira a internet e tente de novo.",
+  desativada: "A IA ainda não está ativada no Firebase. Avise o Nathan.",
+  appcheck: "A IA ainda não está liberada no Firebase (App Check). Avise o Nathan.",
+  modelo: "O modelo da IA não está disponível. Avise o Nathan.",
+  ocupada: "A IA está ocupada agora. Tente de novo em alguns minutos.",
+  tempo: "A leitura passou de 90 segundos. Tente de novo.",
+  outro: "Não foi possível ler a fatura. Tente de novo.",
+});
+const TIPO_FAT = Object.freeze({ compra: "Compra", parcela: "Parcela", taxa: "Taxa", pagamento: "Pagamento", estorno: "Estorno" });
+const qtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+// Só no site (Firebase) e com o bundle da v2.3 (um vendor antigo em cache não tem firebase/ai: o botão some)
+const iaDisponivel = () => !!(S.fb && S.fb.app && typeof S.fb.FB.getAI === "function" && typeof S.fb.FB.getGenerativeModel === "function");
+let IMP = null;
+
+const classeIA = e => (e && typeof e.classe === "string" ? e.classe : C.classeErroIA(e));
+// 1) Cartão (o do detalhe já vem marcado; senão o último usado ou o único) e o arquivo
+function abrirImportacao(cartaoId) {
+  if (emLeitura() || !iaDisponivel()) return;
+  const ativos = cartoesAtivos();
+  let sel = ativos.some(k => k.id === cartaoId) ? cartaoId : cartaoPadrao();
+  try { prepararIA(); } catch (e) { /* o erro aparece de novo (com mensagem) na leitura */ }
+  const chips = ativos.map(k => `<button type="button" class="chip chip-cc" data-cartao="${esc(k.id)}" data-cor="${esc(k.cor)}" aria-pressed="${k.id === sel}"><span class="cc-ponto" aria-hidden="true"></span>${esc(k.nome)}</button>`).join("");
+  const corpo = ativos.length
+    ? `<p class="rotulo" id="imp-r-cc">Cartão</p><div class="chips" id="imp-cc" role="group" aria-labelledby="imp-r-cc">${chips}</div>
+      <button type="button" class="btn-prim imp-escolher" id="imp-escolher">${ic("i-importar")}Escolher o PDF</button>
+      <input type="file" id="imp-arquivo" class="sr" accept="application/pdf,.pdf" tabindex="-1" aria-hidden="true">
+      <p class="erro" id="e-imp" role="alert" hidden></p><p class="leg imp-aviso">Até 15 MB. A IA lê os lançamentos e você confere tudo antes de lançar.</p>`
+    : `<p class="leg">Cadastre o cartão em Contas → Cartões para importar a fatura dele.</p>`;
+  abrirDialogo({
+    titulo: "Importar fatura (PDF)", corpo, botoes: [{ rotulo: ativos.length ? "Cancelar" : "Fechar" }],
+    aoMontar: d => {
+      if (!ativos.length) return;
+      const erroImp = msg => { const p = $("#e-imp", d); p.textContent = msg; p.hidden = !msg; };
+      $("#imp-cc", d).addEventListener("click", e => {
+        const b = e.target.closest("[data-cartao]");
+        if (!b) return;
+        sel = b.dataset.cartao;
+        for (const x of $$("[data-cartao]", d)) x.setAttribute("aria-pressed", String(x === b));
+        erroImp("");
+      });
+      const inp = $("#imp-arquivo", d);
+      $("#imp-escolher", d).addEventListener("click", () => { if (!sel) return erroImp("Escolha o cartão da fatura."); inp.value = ""; inp.click(); });
+      inp.addEventListener("change", () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        if (!/pdf$/i.test(f.type || "") && !/\.pdf$/i.test(f.name || "")) return erroImp(MSG_IA.naoPdf);
+        if (!f.size) return erroImp("O arquivo está vazio.");
+        if (f.size > IA_MAX_BYTES) return erroImp("O PDF passa de 15 MB. Escolha um arquivo menor.");
+        const k = cartaoDe(sel);
+        if (!k) return erroImp("Escolha o cartão da fatura.");
+        lembrarCartao(k.id);
+        fecharDialogo(false);
+        confirmarEnvio(k.id, f);
+      });
+      pintarEstilos(d);
+      $("#imp-escolher", d).focus();
+    },
+  });
+}
+// 2) Aviso antes de enviar (até marcar "Não mostrar de novo", que fica só neste aparelho)
+function confirmarEnvio(cartaoId, arquivo) {
+  if (pref.ler(CHAVE_AVISO_IA, false) === true) return lerFatura(cartaoId, arquivo);
+  abrirDialogo({
+    titulo: "Enviar a fatura para a IA?", texto: AVISO_IA,
+    corpo: `<label class="alternar"><input type="checkbox" id="imp-nao-mostrar"><span>Não mostrar de novo</span></label>`,
+    botoes: [{ rotulo: "Enviar", classe: "btn-prim", acao: d => {
+      if ($("#imp-nao-mostrar", d).checked) pref.gravar(CHAVE_AVISO_IA, true);
+      lerFatura(cartaoId, arquivo);
+    } }, { rotulo: "Cancelar" }],
+  });
+}
+// PDF → base64 (sem FileReader), com a assinatura %PDF- e a marca de criptografia (/Encrypt) para a mensagem de erro
+function lerArquivo(f) {
+  return Promise.resolve().then(() => (typeof f.arrayBuffer === "function" ? f.arrayBuffer() : new Response(f).arrayBuffer())).then(buf => {
+    const b = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return { pdf: bin.slice(0, 1024).includes("%PDF-"), senha: bin.includes("/Encrypt"), base64: btoa(bin) };
+  });
+}
+function promptIA(cats) {
+  const ano = S.hoje.slice(0, 4);
+  return [
+    "Você lê faturas de cartão de crédito de bancos brasileiros. Leia o PDF anexo e devolva só o JSON pedido.",
+    `Hoje é ${S.hoje}. O ano provável da fatura é ${ano}.`,
+    "Regras:",
+    "- vencimento e fechamento: datas desta fatura (AAAA-MM-DD) ou null. totalFatura: o total a pagar desta fatura, em centavos, ou null. banco: nome do banco ou null.",
+    "- itens: um por lançamento desta fatura (compras, parcelas, anuidade, juros, multa, IOF, tarifas, pagamentos, estornos e créditos), inclusive de cartões adicionais.",
+    "- data: AAAA-MM-DD. A fatura costuma mostrar só dia e mês: o ano vem do período da fatura (fechamento e vencimento). Atenção à virada de ano: numa fatura que vence em janeiro, as compras de dezembro são do ano anterior.",
+    "- valor: em centavos, inteiro e sempre positivo (R$ 1.234,56 = 123456).",
+    "- tipo: \"compra\"; \"parcela\" (compra parcelada: parcela.k = número desta parcela e parcela.n = total, ex.: 03/10 → k 3, n 10); \"taxa\" (anuidade, juros, multa, IOF, tarifas); \"pagamento\" (pagamento de fatura); \"estorno\" (estornos, créditos e devoluções).",
+    "- descricao: o nome do estabelecimento como está na fatura, sem a indicação da parcela, com até 60 caracteres.",
+    "- categoria: o id mais adequado da lista abaixo; na dúvida, \"outros\".",
+    "- Ignore saldo anterior, limites, totais parciais, resumos, simulações de parcelamento e os lançamentos de faturas futuras.",
+    "- Nunca devolva número de cartão, CPF, nome do titular, endereço nem outros dados pessoais.",
+    "Categorias (id: nome):",
+    ...catsAtivas("despesa").map(c => `${c.id}: ${c.nome}`),
+    ...(cats.includes("outros") && !catsAtivas("despesa").some(c => c.id === "outros") ? ["outros: Outros"] : []),
+  ].join("\n");
+}
+// A IA roda num app Firebase separado ("sobra-ia", mesma config) e o App Check (reCAPTCHA Enterprise) é ligado só nele,
+// antes do getAI. Motivo: sem o script do reCAPTCHA (domínio fora da lista, bloqueador, sem rede) o token do App Check
+// nunca sai e o SDK espera por ele sem prazo; no app principal isso travaria também o login e o Firestore.
+// Chamado ao abrir a importação (o reCAPTCHA carrega enquanto o arquivo é escolhido) e de novo antes de ler.
+const IA_PRAZO_APPCHECK = 20000;
+function prepararIA() {
+  const fb = S.fb, FB = fb.FB;
+  if (!fb.iaApp) {
+    fb.iaApp = FB.initializeApp(fb.app.options, "sobra-ia");
+    if (APPCHECK_SITE_KEY && typeof FB.initializeAppCheck === "function") {
+      try { fb.appCheck = FB.initializeAppCheck(fb.iaApp, { provider: new FB.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
+      catch (e) { fb.appCheckErro = e; console.warn("Sobra: App Check não iniciou", e && e.code); }
+    }
+  }
+  if (!fb.ai) fb.ai = FB.getAI(fb.iaApp, { backend: new FB.GoogleAIBackend() });
+  return fb.ai;
+}
+// Promessa que também termina quando o signal aborta (o SDK não interrompe a espera pelo token do App Check)
+const comSinal = (p, signal) => new Promise((res, rej) => {
+  const parar = () => rej(Object.assign(new Error("abortado"), { name: "AbortError" }));
+  if (signal.aborted) return parar();
+  signal.addEventListener("abort", parar, { once: true });
+  Promise.resolve(p).then(res, rej);
+});
+// Token do App Check antes do pedido: falha ou demora vira a mensagem do App Check, sem esperar os 90 s
+async function conferirAppCheck(signal) {
+  const fb = S.fb;
+  if (!APPCHECK_SITE_KEY) return;
+  if (fb.appCheckErro || !fb.appCheck) throw Object.assign(new Error("App Check não iniciou"), { classe: "appcheck" });
+  if (typeof fb.FB.getToken !== "function") return;
+  let t = 0;
+  const prazo = new Promise((res, rej) => { t = setTimeout(rej, IA_PRAZO_APPCHECK, Object.assign(new Error("App Check sem token"), { classe: "appcheck" })); });
+  try { await comSinal(Promise.race([fb.FB.getToken(fb.appCheck, false), prazo]), signal); } finally { clearTimeout(t); }
+}
+// Gemini via Firebase AI Logic. Saída estruturada (JSON com esquema); "modelo não encontrado/não suportado" tenta 1 vez
+// o modelo reserva.
+async function chamarIA(base64, signal) {
+  const fb = S.fb, FB = fb.FB;
+  prepararIA();
+  await conferirAppCheck(signal);
+  const cats = catsAtivas("despesa").map(c => c.id);
+  if (!cats.includes("outros")) cats.push("outros");
+  const generationConfig = FB.Schema ? { responseMimeType: "application/json", responseSchema: C.esquemaFatura(FB.Schema, cats) } : { responseMimeType: "application/json" };
+  const pedido = [{ inlineData: { mimeType: "application/pdf", data: base64 } }, { text: promptIA(cats) }];
+  const tentar = model => comSinal(FB.getGenerativeModel(fb.ai, { model, generationConfig }).generateContent(pedido, { signal, timeout: IA_PRAZO + 30000 }), signal);
+  let r;
+  try { r = await tentar(fb.iaModelo || IA_MODELO); } catch (e) {
+    if (classeIA(e) !== "modelo" || fb.iaModelo === IA_MODELO_RESERVA) throw e;
+    r = await tentar(IA_MODELO_RESERVA);
+    fb.iaModelo = IA_MODELO_RESERVA; // o principal não existe neste projeto: a sessão segue com o reserva
+  }
+  return r.response.text();
+}
+// 3) Leitura numa folha em tela cheia, que depois vira a revisão
+function lerFatura(cartaoId, arquivo) {
+  const k = cartaoDe(cartaoId);
+  if (!k || emLeitura() || !iaDisponivel()) return;
+  const imp = { id: novoId(), cartao: k.id, arquivo, fase: "lendo", motivo: "", ctrl: null, timer: 0, relogio: 0, lido: null, itens: [], M: null, plano: null, fechada: false };
+  const el = abrirFolha({ chave: "importar:" + imp.id, titulo: "Importar fatura", corpo: `<div id="imp-corpo"></div>`, rodape: "", aoSalvar: () => lancarImportacao(imp) });
+  imp.el = el;
+  IMP = imp;
+  $(".folha", el).classList.add("cheia");
+  $(".folha-rodape", el).classList.add("imp-rodape");
+  FOLHA.aoFechar = () => encerrarImportacao(imp);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-imp-acao], [data-imp-mes]");
+    if (!b || b.disabled) return;
+    if (b.dataset.impMes) return mudarMesImp(imp, +b.dataset.impMes);
+    const a = b.dataset.impAcao;
+    if (a === "fechar") return fecharFolha();
+    if (a === "tentar") return enviarIA(imp);
+    if ((a === "todos" || a === "nenhum") && imp.fase === "revisao") {
+      for (const it of imp.itens) it.sel = a === "todos" && it.tipo !== "pagamento";
+      for (const x of $$("[data-imp-sel]", el)) x.checked = !!(imp.itens[+x.dataset.impSel] || {}).sel;
+      atualizarImp(imp);
+    }
+  });
+  el.addEventListener("change", e => {
+    const t = e.target, it = imp.itens[+(t.dataset.impSel ?? t.dataset.impCat ?? -1)];
+    if (!it || imp.fase !== "revisao") return;
+    if (t.dataset.impSel != null) { it.sel = it.tipo !== "pagamento" && t.checked; t.checked = it.sel; atualizarImp(imp); return; }
+    it.cat = t.value;
+    const box = t.closest(".imp-catbox"), ico = box && $(".cat-ico", box);
+    if (ico) { ico.outerHTML = icoCat(catDe(it.cat, it.tipo === "estorno" ? "receita" : "despesa"), true); pintarEstilos(box); }
+  });
+  el.addEventListener("input", e => { const it = e.target.dataset.impDesc != null ? imp.itens[+e.target.dataset.impDesc] : null; if (it) it.desc = e.target.value.slice(0, 60); });
+  // Enter numa descrição ou numa caixinha (a 1ª vem focada) não envia o formulário: o "Lançar" é só pelo botão
+  el.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+    e.preventDefault();
+    if (e.target.dataset.impDesc != null) e.target.blur();
+  });
+  enviarIA(imp);
+}
+function pintarLeitura(imp, erro) {
+  const k = cartaoDe(imp.cartao), corpo = $("#imp-corpo", imp.el), rod = $(".folha-rodape", imp.el);
+  const sub = `<p class="leg">${esc([imp.arquivo.name, k ? k.nome : ""].filter(Boolean).join(" · "))}</p>`;
+  if (erro) {
+    corpo.innerHTML = `<div class="imp-estado" role="alert"><span class="imp-erro-ic">${ic("i-alerta")}</span><p class="imp-msg">${esc(erro)}</p>${sub}</div>`;
+    rod.innerHTML = `<div class="duas"><button type="button" class="btn-sec" data-imp-acao="fechar">Fechar</button><button type="button" class="btn-prim" data-imp-acao="tentar" id="imp-tentar">Tentar de novo</button></div>`;
+    $("#imp-tentar", imp.el).focus();
+    return;
+  }
+  corpo.innerHTML = `<div class="imp-estado" role="status"><span class="imp-pulso" aria-hidden="true">${ic("i-importar")}</span><p class="imp-msg">Lendo a fatura…</p>
+    <p class="leg"><span id="imp-tempo">0 s</span> · costuma levar até 1 minuto</p>${sub}</div>`;
+  rod.innerHTML = `<button type="button" class="btn-sec" data-imp-acao="fechar" id="imp-cancelar">Cancelar</button>`;
+  $("#imp-cancelar", imp.el).focus();
+}
+async function enviarIA(imp) {
+  if (imp.fechada || (imp.fase !== "lendo" && imp.fase !== "erro")) return;
+  imp.fase = "lendo";
+  imp.motivo = "";
+  pintarLeitura(imp);
+  const t0 = Date.now(), ctrl = imp.ctrl = new AbortController();
+  clearInterval(imp.relogio);
+  imp.relogio = setInterval(() => { const t = $("#imp-tempo", imp.el); if (t) t.textContent = `${Math.floor((Date.now() - t0) / 1000)} s`; }, 1000);
+  imp.timer = setTimeout(() => { imp.motivo = "tempo"; ctrl.abort(); }, IA_PRAZO);
+  let msg = null, classe = "";
+  try {
+    if (globalThis.navigator && navigator.onLine === false) throw Object.assign(new Error("sem rede"), { classe: "rede" });
+    const arq = imp.lido || (imp.lido = await lerArquivo(imp.arquivo));
+    if (!arq.pdf) throw Object.assign(new Error("não é PDF"), { classe: "naoPdf" });
+    const txt = await chamarIA(arq.base64, ctrl.signal);
+    if (ctrl.signal.aborted) throw Object.assign(new Error("abortado"), { name: "AbortError" });
+    const dados = C.normalizarExtracao(txt, { categorias: catsAtivas("despesa").map(c => c.id).concat("outros"), hoje: S.hoje });
+    if (!dados) throw Object.assign(new Error("resposta sem JSON"), { classe: "pdf" });
+    if (!dados.itens.length) throw Object.assign(new Error("sem itens"), { classe: "vazio" });
+    await prepararRevisao(imp, dados);
+  } catch (e) {
+    classe = classeIA(e);
+    if (classe === "abortado" && imp.motivo === "tempo") classe = "tempo";
+    if ((classe === "pdf" || classe === "vazio") && imp.lido && imp.lido.senha) classe = "senha";
+    msg = MSG_IA[classe] || MSG_IA.outro;
+    if (!["abortado", "tempo", "pdf", "vazio", "senha", "naoPdf", "rede"].includes(classe)) console.warn("Sobra: leitura da fatura recusada", classe, e && e.code, e && e.customErrorData && e.customErrorData.status);
+  } finally {
+    clearTimeout(imp.timer);
+    clearInterval(imp.relogio);
+  }
+  if (imp.fechada || classe === "abortado") return; // cancelada (a folha já fechou)
+  if (msg) { imp.fase = "erro"; pintarLeitura(imp, msg); return; }
+  imp.fase = "revisao";
+  pintarRevisao(imp);
+}
+// Lançamentos de um mês: da memória, ou 1 get() pontual (o mesmo cache do relatório); null se a leitura falhar
+function carregarLancs(M) {
+  const r = mesLido(M);
+  if (r.lancs) return Promise.resolve(r.lancs);
+  if (r.falhou || !S.db) return Promise.resolve(null);
+  return lerMesPontual(M).p;
+}
+async function prepararRevisao(imp, dados) {
+  const k = cartaoDe(imp.cartao);
+  if (!k) throw Object.assign(new Error("cartão sumiu"), { classe: "outro" });
+  // meses das compras (±2 dias) para o "já lançado"; no máximo de 1 ano atrás até o mês seguinte
+  const meses = new Set(), min = C.addMonths(S.mesAtual, -12), max = C.addMonths(S.mesAtual, 1);
+  for (const it of dados.itens) {
+    if (it.tipo === "parcela" || it.tipo === "pagamento") continue;
+    const M = C.mesDe(it.data), dia = +it.data.slice(8);
+    for (const x of [M, dia <= 2 ? C.addMonths(M, -1) : null, dia >= C.diasNoMes(M) - 1 ? C.addMonths(M, 1) : null]) if (x && x >= min && x <= max) meses.add(x);
+  }
+  const lidos = await Promise.all([...meses].sort().map(carregarLancs));
+  const lancs = [].concat(...lidos.filter(Boolean));
+  imp.semConferir = lidos.some(x => !x);
+  const memoria = [].concat(todosLancs(), lancs, ...[...pontuais.values()].map(e => e.lancs || []), S.parcelamentos);
+  const hist = C.historicoCategorias(memoria), validas = new Set(catsAtivas("despesa").map(c => c.id));
+  const catEstorno = catsAtivas("receita").some(c => c.id === "reembolso") ? "reembolso" : "outros_receita";
+  // Fatura M: a do vencimento lido; sem ele, a fechada mais recente do cartão (a anterior à aberta)
+  imp.M = dados.vencimento ? C.mesDe(dados.vencimento) : C.addMonths(C.faturaDe(S.hoje, k), -1);
+  imp.itens = dados.itens.map((it, i) => {
+    const dataOriginal = it.parcela ? C.dataOriginalParcela(it.data, it.parcela.k, imp.M, k) : null;
+    const ja = C.jaLancado({ ...it, dataOriginal }, k.id, lancs, S.parcelamentos), gasto = it.tipo === "compra" || it.tipo === "parcela" || it.tipo === "taxa";
+    return { ...it, i, ja, sel: gasto && !ja, desc: it.descricao, cat: it.tipo === "estorno" ? catEstorno : C.categoriaSugerida(it.descricao, it.categoria, hist, validas) };
+  });
+  imp.total = dados.totalFatura;
+  imp.banco = dados.banco;
+  imp.descartados = dados.descartados;
+  imp.venceIA = dados.vencimento;
+}
+function rotuloFatImp(imp) {
+  const k = cartaoDe(imp.cartao), vence = imp.venceIA && C.mesDe(imp.venceIA) === imp.M ? imp.venceIA : k ? (C.datasFatura(imp.M, k) || {}).vence : null;
+  return `<span>Fatura de ${esc(C.nomeMes(imp.M))}</span>${vence ? `<span class="leg">vence ${ddmm(vence)}</span>` : ""}`;
+}
+function mudarMesImp(imp, d) {
+  const n = C.addMonths(imp.M, d);
+  if (imp.fase !== "revisao" || !n || !C.mesValido(n)) return;
+  imp.M = n;
+  $("#imp-fat", imp.el).innerHTML = rotuloFatImp(imp);
+}
+// 4) Revisão: uma linha por item (descrição e categoria editáveis), conferência com o total do PDF e o rodapé fixo
+function pintarRevisao(imp) {
+  const k = cartaoDe(imp.cartao) || { nome: "", cor: C.CORES_CARTAO[0] }, el = imp.el, corpo = $("#imp-corpo", el);
+  const ops = (tipo, sel) => catsAtivas(tipo).map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.nome)}</option>`).join("");
+  const linha = it => {
+    const pag = it.tipo === "pagamento", est = it.tipo === "estorno", tipoCat = est ? "receita" : "despesa", c = catDe(it.cat, tipoCat);
+    const selos = (it.parcela ? `<span class="st st-parc">${it.parcela.k}/${it.parcela.n}</span>` : "")
+      + `<span class="st st-tipo${est ? " st-estorno" : ""}">${TIPO_FAT[it.tipo]}</span>` + (it.ja ? `<span class="st st-fechada">já lançado</span>` : "");
+    const dica = pag ? "Pagamentos e estornos não são gastos: o pagamento não é lançado." : est ? "Pagamentos e estornos não são gastos. Marcado, o estorno entra como receita." : "";
+    return `<li class="imp-item" data-i="${it.i}">
+      <label class="check"><input type="checkbox" data-imp-sel="${it.i}"${it.sel ? " checked" : ""}${pag ? " disabled" : ""} aria-label="${esc(`Lançar ${it.descricao}, ${C.fmt(it.valor)}`)}"></label>
+      <div class="imp-it"><div class="imp-l1">${pag ? `<span class="item-t imp-desc-txt">${esc(it.desc)}</span>` : `<input class="imp-desc" data-imp-desc="${it.i}" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(it.desc)}" aria-label="${esc(`Descrição do item de ${ddmm(it.data)}, ${C.fmt(it.valor)}`)}">`}
+        <span class="valor${est ? " rec" : ""}">${est ? "+" : ""}${C.fmt(it.valor)}</span></div>
+        <div class="imp-l2"><span class="leg nw">${ddmm(it.data)}</span>${pag ? "" : `<span class="imp-catbox">${icoCat(c, true)}<select class="imp-cat" data-imp-cat="${it.i}" aria-label="${esc(`Categoria de ${it.descricao}`)}">${ops(tipoCat, it.cat)}</select></span>`}${selos}
+          ${dica ? `<p class="leg imp-dica">${dica}</p>` : ""}</div></div></li>`;
+  };
+  corpo.innerHTML = `<div class="imp-cab"><div class="imp-cartao"><span class="cc-mini" data-cor="${esc(k.cor)}" aria-hidden="true"></span><span class="item-t">${esc(k.nome)}</span>${imp.banco && !C.descParecida(imp.banco, k.nome) ? `<span class="leg">· ${esc(imp.banco)}</span>` : ""}</div>
+      <div class="passo imp-mes"><button type="button" class="btn-icone" data-imp-mes="-1" aria-label="Fatura anterior">${ICO.esq}</button><output id="imp-fat" aria-live="polite">${rotuloFatImp(imp)}</output><button type="button" class="btn-icone" data-imp-mes="1" aria-label="Próxima fatura">${ICO.dir}</button></div>
+      <p class="imp-conf" id="imp-conf"></p><p class="imp-dif" id="imp-dif" role="status" hidden></p>
+      ${imp.descartados ? `<p class="leg imp-aviso">${qtd(imp.descartados, "linha lida pela IA ficou de fora por estar incompleta.", "linhas lidas pela IA ficaram de fora por estarem incompletas.")}</p>` : ""}
+      ${imp.semConferir ? `<p class="leg alerta imp-aviso">Sem conexão: não deu para conferir o que já foi lançado em algum mês.</p>` : ""}</div>
+    <ul class="imp-lista" aria-label="Itens da fatura">${imp.itens.map(linha).join("")}</ul>`;
+  $(".folha-rodape", el).innerHTML = `<div class="imp-sel"><button type="button" class="btn-link" data-imp-acao="todos">Marcar todos</button><button type="button" class="btn-link" data-imp-acao="nenhum">Desmarcar todos</button></div>
+    <p class="erro" id="imp-erro" role="alert" hidden></p><button type="submit" class="btn-prim" id="imp-lancar"></button>`;
+  pintarEstilos(el);
+  atualizarImp(imp);
+  const primeiro = $("[data-imp-sel]:not(:disabled)", el);
+  if (primeiro) primeiro.focus({ preventScroll: true });
+}
+function somasImp(imp) {
+  const s = { nG: 0, vG: 0, nE: 0, vE: 0 };
+  for (const it of imp.itens) {
+    if (!it.sel || it.tipo === "pagamento") continue;
+    if (it.tipo === "estorno") { s.nE += 1; s.vE += it.valor; } else { s.nG += 1; s.vG += it.valor; }
+  }
+  return s;
+}
+const resumoImp = (nG, nE) => [nG ? qtd(nG, "gasto", "gastos") : "", nE ? qtd(nE, "estorno", "estornos") : ""].filter(Boolean).join(" e ");
+function atualizarImp(imp) {
+  const el = imp.el, s = somasImp(imp), soma = s.vG - s.vE, d = imp.total != null ? imp.total - soma : 0;
+  const tot = imp.total != null ? `Total do PDF <span class="dd-num nw">${C.fmt(imp.total)}</span>` : "Total do PDF não encontrado";
+  $("#imp-conf", el).innerHTML = `${tot} · <span class="nw">soma dos itens marcados</span> <span class="dd-num nw">${fmtSinal(soma)}</span>`;
+  const dif = $("#imp-dif", el);
+  dif.hidden = !d;
+  dif.textContent = d ? `Diferença de ${C.fmt(Math.abs(d))}. Confira se faltou algum item ou se ela vem dos itens desmarcados.` : "";
+  const b = $("#imp-lancar", el);
+  if (!b || imp.fase !== "revisao") return;
+  b.disabled = !(s.nG + s.nE) || emLeitura();
+  b.textContent = s.nG + s.nE ? `Lançar ${resumoImp(s.nG, s.nE)} · ${C.fmt(s.nG ? s.vG : s.vE)}` : "Nada marcado";
+}
+// 5) Cada item marcado vira um registro (ids gerados aqui, para "tentar de novo" e "Desfazer" acertarem os mesmos docs)
+function planoImportacao(imp) {
+  const k = cartaoDe(imp.cartao), ts = agoraISO(), out = [];
+  if (!k) return out;
+  for (const it of imp.itens) {
+    if (!it.sel || it.tipo === "pagamento") continue;
+    const id = novoId(), desc = String(it.desc ?? "").trim().slice(0, 60), base = { origem: "importacao", criadoPor: S.meuId, criadoEm: ts, atualizadoEm: ts };
+    if (it.tipo === "parcela" && it.parcela && it.valor * it.parcela.n <= C.MAX) {
+      // parcela k/n: a data original (e o início) sai da fatura M; o total é a parcela × n (acima do máximo: vai à vista)
+      const data = C.dataOriginalParcela(it.data, it.parcela.k, imp.M, k) || it.data, cat = catValida(it.cat, "despesa") ? it.cat : "outros";
+      out.push({ tipo: "parc", id, path: `parcelamentos/${id}`, doc: { desc, cat, data, total: it.valor * it.parcela.n, n: it.parcela.n, inicio: C.mesDe(data), forma: "credito", cartao: k.id, ...base } });
+      continue;
+    }
+    const M = C.mesDe(it.data), est = it.tipo === "estorno", nomeEst = desc || it.descricao;
+    const doc = est
+      ? { tipo: "receita", valor: it.valor, desc: `Estorno: ${nomeEst.replace(/^estorno\s*(?:de\s+)?[:\-–]?\s*/i, "") || nomeEst}`.slice(0, 60), cat: catValida(it.cat, "receita") ? it.cat : "outros_receita", data: it.data, forma: null, cartao: null, ...base }
+      : { tipo: "despesa", valor: it.valor, desc, cat: catValida(it.cat, "despesa") ? it.cat : "outros", data: it.data, forma: "credito", cartao: k.id, ...base };
+    out.push({ tipo: "lanc", id, M, path: `meses/${M}/lancamentos/${id}`, doc, receita: est });
+  }
+  return out;
+}
+function lancarImportacao(imp) {
+  if (emLeitura() || (imp.fase !== "revisao" && imp.fase !== "falha")) return;
+  if (!imp.plano) {
+    imp.plano = planoImportacao(imp);
+    if (!imp.plano.length) return;
+  }
+  // a partir daqui a lista fica travada: "tentar de novo" grava os mesmos docs
+  for (const x of $$("#imp-corpo input, #imp-corpo select, #imp-corpo button, .imp-sel button", imp.el)) x.disabled = true;
+  imp.fase = "lancando";
+  gravarImportacao(imp);
+}
+const desfazerImp = feitos => () => Promise.all(feitos.map(p => { if (p.tipo === "lanc") aplicarNoCache(p.M, p.id, null); return escrever(p.path, "delete"); }));
+const msgImp = (imp, feitos) => `${resumoImp(feitos.filter(p => !p.receita).length, feitos.filter(p => p.receita).length)} ${feitos.length === 1 ? "lançado" : "lançados"} na fatura de ${C.nomeMes(imp.M)}`;
+async function gravarImportacao(imp) {
+  const chave = "importar:" + imp.id, aberta = () => !!FOLHA && FOLHA.chave === chave, plano = imp.plano, total = plano.length;
+  const b = $("#imp-lancar", imp.el), erroEl = $("#imp-erro", imp.el);
+  S.pendentes.add(chave);
+  if (erroEl) erroEl.hidden = true;
+  let falha = null, lento = false;
+  for (const p of plano) {
+    if (p.ok) continue;
+    if (b) { b.disabled = true; b.textContent = `Lançando ${plano.filter(x => x.ok).length + 1} de ${total}…`; }
+    if (p.tipo === "lanc") indexarMes(p.M);
+    const w = escrever(p.path, "set", p.doc);
+    if (p.tipo === "lanc") aplicarNoCache(p.M, p.id, p.doc);
+    if (lento) { p.ok = true; w.catch(e => erroFundo(e)); continue; }
+    try {
+      // Firebase: a escrita já está no cache e na fila do SDK; sem resposta em 4 s, o resto segue sem esperar (como a folha)
+      const r = S.db && S.db.escritaDireta ? await Promise.race([w.then(() => "ok"), new Promise(res => setTimeout(res, PRAZO_SALVAR, "lento"))]) : await w.then(() => "ok");
+      if (r === "lento") { lento = true; w.catch(e => erroFundo(e)); }
+      p.ok = true;
+    } catch (e) {
+      if (p.tipo === "lanc") aplicarNoCache(p.M, p.id, null);
+      falha = e;
+      break;
+    }
+  }
+  S.pendentes.delete(chave);
+  const feitos = plano.filter(p => p.ok);
+  if (!falha) {
+    // conexão lenta: os docs já estão no cache do aparelho e na fila do SDK (chegam ao servidor em ordem)
+    imp.fase = "feito";
+    if (aberta()) fecharFolha();
+    desfazivel(msgImp(imp, feitos) + (lento ? " · salvando…" : ""), desfazerImp(feitos));
+    return;
+  }
+  const k = tratarErroEscrita(falha), msg = `${feitos.length} de ${total} lançados. ${MSG_ERRO[k]}`;
+  imp.fase = "falha";
+  if (!aberta()) { if (feitos.length) desfazivel(msg, desfazerImp(feitos)); else toast(msg); return; }
+  if (erroEl) { erroEl.textContent = msg; erroEl.hidden = false; }
+  if (b) { b.disabled = emLeitura(); b.textContent = `Tentar de novo (${total - feitos.length})`; }
+}
+function encerrarImportacao(imp) {
+  imp.fechada = true;
+  clearTimeout(imp.timer);
+  clearInterval(imp.relogio);
+  if (imp.fase === "lendo" && imp.ctrl) { imp.motivo = imp.motivo || "cancelado"; imp.ctrl.abort(); }
+  if (IMP === imp) IMP = null;
+  // fechou depois de uma falha no meio: o que entrou fica, com Desfazer (durante a gravação, o fim dela avisa)
+  if (imp.fase === "falha") {
+    const feitos = imp.plano.filter(p => p.ok);
+    if (feitos.length) desfazivel(msgImp(imp, feitos), desfazerImp(feitos));
+  }
+}
+
 function lancarSaldo() {
   const c = calcCard();
   if (!c) return;
@@ -4099,6 +4776,7 @@ const ACOES = {
   // "Ver todas" das Próximas contas: sempre em Fixas (a aba Contas lembra o último segmento, que podia ser Cartões)
   "ir-fixas": () => { S.contasAba = "fixas"; irPara("fixas"); },
   "cartao-novo": () => dialogoCartao(null),
+  importar: t => abrirImportacao(t.dataset.cartaoId || null),
   "cartao-abrir": t => abrirCartao(t.dataset.cartaoId),
   "cartao-restaurar": t => arquivarCartao(t.dataset.cartaoId, false),
   "fatura-paga": t => marcarFatura(t.dataset.cartaoId, t.dataset.m, true),
@@ -4233,7 +4911,7 @@ function iniciarFirebase(FB, cfg) {
   const auth = FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence, FB.inMemoryPersistence] });
   try { auth.languageCode = "pt-BR"; } catch (e) { /* e-mails no idioma padrão do projeto */ }
   const fs = abrirFirestore(FB, app);
-  S.fb = { FB, auth, fs, uid: null, email: "" };
+  S.fb = { FB, app, auth, fs, uid: null, email: "", ai: null };
   const t = setTimeout(() => { if (!S.db && !document.body.hasAttribute("data-login")) { S.bootLento = true; agendarRender(); } }, PRAZO_CONEXAO);
   FB.onAuthStateChanged(auth, u => {
     clearTimeout(t);
