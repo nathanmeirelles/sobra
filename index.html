@@ -1865,9 +1865,11 @@ const FIREBASE_CONFIG = {
 };
 // ═════════════════════════════════════ fim da configuração ═════════════════════════════
 // v2.3: IA que lê a fatura em PDF (Firebase AI Logic + Gemini Developer API, plano gratuito). Troque os modelos aqui:
-// se o principal responder "modelo não encontrado/não suportado", o app tenta 1 vez o reserva.
-const IA_MODELO = "gemini-3.7-flash";
-const IA_MODELO_RESERVA = "gemini-flash-latest";
+// se o principal responder "modelo não encontrado/não suportado" ou "cota esgotada", o app tenta 1 vez o reserva.
+// Testados no projeto real em 30/11/2026 (plano gratuito): gemini-3.5-flash, gemini-3.5-flash-lite e
+// gemini-flash-lite-latest respondem; gemini-3.7-flash e gemini-flash-latest dão 429 (fora da cota grátis).
+const IA_MODELO = "gemini-3.5-flash";
+const IA_MODELO_RESERVA = "gemini-flash-lite-latest";
 // App Check da IA: chave PÚBLICA do site no reCAPTCHA Enterprise (Fraud Defense), registrada no console do Firebase →
 // App Check. null desliga. Vale só para a IA (app Firebase separado, ver prepararIA): login e Firestore não dependem dele.
 const APPCHECK_SITE_KEY = "6Lf3kDouAAAAAIZWKAzI3S1OrxVsI08SWTRJPCvb";
@@ -4215,7 +4217,8 @@ async function chamarIA(base64, signal) {
   const tentar = model => comSinal(FB.getGenerativeModel(fb.ai, { model, generationConfig }).generateContent(pedido, { signal, timeout: IA_PRAZO + 30000 }), signal);
   let r;
   try { r = await tentar(fb.iaModelo || IA_MODELO); } catch (e) {
-    if (classeIA(e) !== "modelo" || fb.iaModelo === IA_MODELO_RESERVA) throw e;
+    // modelo inexistente ou fora da cota grátis (429 com cota zero): o reserva tem cota própria
+    if (!["modelo", "limite"].includes(classeIA(e)) || fb.iaModelo === IA_MODELO_RESERVA) throw e;
     r = await tentar(IA_MODELO_RESERVA);
     fb.iaModelo = IA_MODELO_RESERVA; // o principal não existe neste projeto: a sessão segue com o reserva
   }
